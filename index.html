@@ -700,6 +700,17 @@
             #yearly-summary-table td:nth-child(6) .yr-pct { display: none !important; }
             #yearly-summary-table td:nth-child(5) .cum-pct { margin-left: 0; }
         }
+
+        /* ═══ มือถือ รายปี: 2 บรรทัดแยกชัด "สะสม" กับ "ปีนี้" ═══ */
+        @media (max-width: 768px) {
+            #yearly-summary-table td:nth-child(3)::before { content: "สะสม · ทุน" !important; }
+            #yearly-summary-table td:nth-child(2)::before { content: "ปีนี้ · เพิ่ม" !important; }
+            #yearly-summary-table td:nth-child(6)::before { display: none !important; }
+            #yearly-summary-table td:nth-child(3)::before, #yearly-summary-table td:nth-child(2)::before { color: #6c757d !important; font-weight: 600 !important; }
+            #yearly-summary-table td:nth-child(2), #yearly-summary-table td:nth-child(6), #yearly-summary-table td:nth-child(7) { font-size: .8rem !important; opacity: 1; }
+            #yearly-summary-table tr { grid-template-areas: "head val val" "cost cum cum" "new yr pct" "act act act" !important; row-gap: 6px !important; }
+            #yearly-summary-table td:nth-child(8) { justify-self: start !important; padding-top: 2px !important; }
+        }
 </style>
 </head>
 <body>
