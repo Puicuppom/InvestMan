@@ -70,6 +70,7 @@
         .ip-map { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
         .ip-map-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
         .ip-map-row small { display: block; color: #6C757D; font-size: .8rem; }
+        .ip-map-row input[data-pf-name] { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 5px; font-family: inherit; box-sizing: border-box; }
         .ip-map-row select { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 5px; font-family: inherit; }
 
         /* --- Button Base Styles --- */
@@ -1467,33 +1468,60 @@
         return Object.fromEntries((summary.portfolios || []).map(p => [p.id, p.cur === 'THB' ? pick('กองทุนรวม') : pick('หุ้นต่างประเทศ')]));
     };
     /* เงินที่เติมใน InvestPui (บาท) → บันทึกเป็นรายการลงทุนอัตโนมัติ
-     * ชื่อ "InvestPui · ชื่อพอร์ต" ประเภทตามที่จับคู่ไว้ · กันซ้ำด้วย (วันที่ + จำนวน) นับจำนวนครั้ง จึงไม่ซ้ำแม้ซิงค์หลายเครื่อง */
-    const ipImportDeposits = async (summary, map) => {
+     * ชื่อรายการ: ตั้งเองได้ต่อพอร์ต · ค่าเริ่มต้น = ชื่อล่าสุดที่เคยบันทึกในประเภทนั้น (เช่น DIME)
+     * กันซ้ำ: ดึงรายการล่าสุดจากฐานข้อมูลก่อนเสมอ แล้วนับ (วันที่ + จำนวน) เทียบกับรายการเติมเงิน
+     * รายการชื่อเก่า "InvestPui · พอร์ต" → เปลี่ยนเป็นชื่อใหม่ · ที่เกินจำนวนเติมจริง (ซ้ำ) → ลบ */
+    const IP_LEGACY = (pf) => `InvestPui · ${pf}`;
+    const ipDefaultName = (type, rows) => {
+        const mine = rows.filter(r => r.asset_type === type && !String(r.asset_name || '').startsWith('InvestPui · ') && r.asset_name !== CASH_ASSET_NAME)
+            .sort((a, b) => String(b.investment_date).localeCompare(String(a.investment_date)));
+        return mine[0]?.asset_name || 'InvestPui';
+    };
+    const ipImportDeposits = async (summary, map, cfg) => {
         const { data: { user } } = await db.auth.getUser();
         if (!user) return 0;
+        const pfs = (summary.portfolios || []).filter(p => map[p.id] && (p.deposits || []).length);
+        if (!pfs.length) return 0;
+        const { data: rows, error: readErr } = await db.from('investments').select('id, asset_type, asset_name, amount, investment_date').eq('user_id', user.id);
+        if (readErr) throw readErr;
         const bangkokDate = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
-        const rows = [];
-        for (const p of summary.portfolios || []) {
+        const key = (date, amt) => `${date}|${Math.round(Number(amt) * 100)}`;
+        const inserts = [], renames = [], removes = [];
+        for (const p of pfs) {
             const type = map[p.id];
-            if (!type || !(p.deposits || []).length) continue;
-            const name = `InvestPui · ${p.name}`;
-            const key = (date, amt) => `${date}|${Math.round(Number(amt) * 100)}`;
-            const have = {};
-            for (const inv of allInvestments) if (inv.asset_type === type && inv.asset_name === name) { const k = key(inv.investment_date, inv.amount); have[k] = (have[k] || 0) + 1; }
-            for (const d of p.deposits) {
-                if (!(d.thb > 0)) continue;
-                const date = bangkokDate(d.at), k = key(date, d.thb);
-                if (have[k] > 0) { have[k]--; continue; }
-                rows.push({ user_id: user.id, asset_type: type, asset_name: name, amount: Math.round(d.thb * 100) / 100, current_value: Math.round(d.thb * 100) / 100, investment_date: date, funded_from_cash: false });
+            const name = (cfg.names && cfg.names[p.id]) || ipDefaultName(type, rows);
+            const legacy = IP_LEGACY(p.name);
+            const need = {};
+            for (const d of p.deposits) if (d.thb > 0) { const k = key(bangkokDate(d.at), d.thb); (need[k] = need[k] || []).push(d); }
+            for (const [k, list] of Object.entries(need)) {
+                const [date, cents] = k.split('|');
+                const same = rows.filter(r => r.asset_type === type && key(r.investment_date, r.amount) === k && (r.asset_name === name || r.asset_name === legacy))
+                    .sort((a, b) => (a.asset_name === name ? 0 : 1) - (b.asset_name === name ? 0 : 1));
+                same.forEach((r, idx) => {
+                    if (idx < list.length) { if (r.asset_name !== name) renames.push({ id: r.id, to: name }); }
+                    else if (r.asset_name === legacy) removes.push(r.id);
+                });
+                for (let n = same.length; n < list.length; n++) {
+                    const amt = Number(cents) / 100;
+                    inserts.push({ user_id: user.id, asset_type: type, asset_name: name, amount: amt, current_value: amt, investment_date: date, funded_from_cash: false });
+                }
             }
         }
-        if (!rows.length) return 0;
-        const { error } = await db.from('investments').insert(rows);
-        if (error) throw error;
-        await fetchAllInvestments();
-        return rows.length;
+        for (const id of removes) { const { error } = await db.from('investments').delete().eq('id', id); if (error) throw error; }
+        for (const r of renames) { const { error } = await db.from('investments').update({ asset_name: r.to }).eq('id', r.id); if (error) throw error; }
+        if (inserts.length) { const { error } = await db.from('investments').insert(inserts); if (error) throw error; }
+        const changed = inserts.length + renames.length + removes.length;
+        if (changed) await fetchAllInvestments();
+        return inserts.length;
     };
-    const ipSync = async (manual = false) => {
+    let ipBusy = null;
+    const ipSync = (manual = false) => {
+        // กันดึงซ้อนกัน (เปิดแอป + กดปุ่มพร้อมกัน) ซึ่งทำให้บันทึกซ้ำ
+        if (ipBusy) return ipBusy;
+        ipBusy = ipSyncRun(manual).finally(() => { ipBusy = null; });
+        return ipBusy;
+    };
+    const ipSyncRun = async (manual = false) => {
         const cfg = ipLoad();
         if (!manual && cfg.disabled) return;
         if (!manual && cfg.lastSync && Date.now() - cfg.lastSync < 10 * 60000) { ipShowLast(cfg); return; }
@@ -1503,7 +1531,7 @@
             const summary = await ipFetchSummary(cfg.url);
             ipLastSummary = summary;
             const map = cfg.map || ipDefaultMap(summary);
-            const imported = await ipImportDeposits(summary, map);
+            const imported = await ipImportDeposits(summary, map, cfg);
             const totals = {};
             for (const p of summary.portfolios || []) {
                 const type = map[p.id];
@@ -1544,6 +1572,7 @@
             <div class="ip-map-row">
                 <div>${escapeHtml(p.name)}<small>${p.cur === 'THB' ? 'กองทุนรวม' : 'หุ้น (USD)'} · ฿${formatMoney(p.investedThb || 0)}${p.cashThb ? ` + เงินสด ฿${formatMoney(p.cashThb)}` : ''}</small></div>
                 <select data-pf="${escapeHtml(p.id)}">${opts(map[p.id] || '')}</select>
+                <input type="text" data-pf-name="${escapeHtml(p.id)}" value="${escapeHtml((cfg.names || {})[p.id] || '')}" placeholder="ชื่อรายการเมื่อเติมเงิน · ${escapeHtml(map[p.id] ? ipDefaultName(map[p.id], allInvestments) : 'เช่น DIME')}" style="grid-column:1/-1">
             </div>`).join('') || '<p class="form-info">ไม่พบพอร์ต</p>';
     };
     const ipOpenSettings = async () => {
@@ -1562,10 +1591,12 @@
     const ipSaveSettings = async () => {
         const map = {};
         document.querySelectorAll('#ip-map select[data-pf]').forEach(sel => { map[sel.dataset.pf] = sel.value; });
+        const names = {};
+        document.querySelectorAll('#ip-map input[data-pf-name]').forEach(inp => { if (inp.value.trim()) names[inp.dataset.pfName] = inp.value.trim(); });
         const url = document.getElementById('ip-url').value.trim() || IP_DEFAULT_URL;
         const prev = ipLoad();
         if (url !== (prev.url || IP_DEFAULT_URL)) ipLastSummary = null;
-        ipSave({ ...prev, url, map: Object.keys(map).length ? map : prev.map, includeCash: document.getElementById('ip-include-cash').checked, lastSync: 0 });
+        ipSave({ ...prev, url, map: Object.keys(map).length ? map : prev.map, includeCash: document.getElementById('ip-include-cash').checked, names, lastSync: 0 });
         document.getElementById('ip-modal-container').classList.add('hidden');
         await ipSync(true);
     };
