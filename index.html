@@ -609,6 +609,30 @@
             .asset-type-header .btn-small { font-size: .75rem !important; padding: 6px 4px !important; }
             #investment-form button[type="submit"], #retirement-view .button-group button { font-size: .95rem !important; padding: 11px !important; }
         }
+
+        /* ═══ มือถือ: การ์ดยอดรวมบนสุด หน้าตาเดียวกับแถวพอร์ต (ยอดปัจจุบันเด่นสุด) ═══ */
+        @media (max-width: 768px) {
+            .dashboard {
+                display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title val" "cost pl";
+                align-items: center; column-gap: 8px; row-gap: 4px; padding: 14px 16px;
+                background: var(--card-bg-color); border: 1px solid var(--border-color); border-radius: 16px;
+                box-shadow: 0 1px 3px rgba(16,24,40,.08), 0 4px 14px rgba(15,122,67,.06);
+            }
+            .dashboard::before { content: "พอร์ตรวมทั้งหมด"; grid-area: title; font-weight: 700; font-size: .95rem; color: var(--text-color-dark); }
+            .dashboard .card { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; text-align: left; min-width: 0; }
+            .dashboard .card:nth-child(1) { grid-area: cost; display: flex; align-items: baseline; gap: 5px; }
+            .dashboard .card:nth-child(1) h3 { margin: 0 !important; font-size: 0 !important; }
+            .dashboard .card:nth-child(1) h3::after { content: "เงินต้น"; font-size: .8rem; color: #8a939b; font-weight: 400; }
+            .dashboard .card:nth-child(1) .amount { font-size: .8rem !important; font-weight: 500; color: #6c757d; }
+            .dashboard .card:nth-child(2) { grid-area: val; justify-self: end; }
+            .dashboard .card:nth-child(2) h3, .dashboard .card:nth-child(3) h3 { display: none; }
+            .dashboard .card:nth-child(2) .amount { font-size: 1.2rem !important; font-weight: 800; letter-spacing: -.01em; }
+            .dashboard .card:nth-child(3) { grid-area: pl; justify-self: end; }
+            .dashboard .card:nth-child(3) .amount { display: flex; align-items: center; gap: 8px; font-size: .8rem !important; font-weight: 600; }
+            .dashboard .card:nth-child(3) .sub-amount { display: inline-block !important; margin: 0 !important; padding: 1px 8px; border-radius: 6px; font-size: .8rem !important; font-weight: 700; }
+            .dashboard .card:nth-child(3) .amount.positive .sub-amount { background: #e7f6ec; }
+            .dashboard .card:nth-child(3) .amount.negative .sub-amount { background: #fdecee; }
+        }
 </style>
 </head>
 <body>
