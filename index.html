@@ -750,6 +750,10 @@
             }
             #summary-table tr.summary-row td:nth-child(5) { display: block !important; }
         }
+
+        /* ไอคอนล็อก (บันทึกค่าสิ้นปีแล้ว) อยู่คู่ปุ่มแก้ไข */
+        .snap-act { display: inline-flex; align-items: center; gap: 6px; }
+        .snap-lock { font-size: .9rem; line-height: 1; }
 </style>
 </head>
 <body>
@@ -2169,15 +2173,13 @@
                 <td data-label="เงินลงทุนใหม่">${formatAbbreviatedMoney(data.newInvestment)}</td>
                 <td data-label="เงินลงทุนสะสม">${formatAbbreviatedMoney(data.totalInvestment)}</td>
                 <td data-label="มูลค่าพอร์ตสิ้นปี" style="${data.isLocked ? 'font-weight:bold; color:var(--primary-color);' : ''}">
-                    ${formatAbbreviatedMoney(data.portfolioValue)} ${data.isLocked ? '🔒' : ''}
+                    ${formatAbbreviatedMoney(data.portfolioValue)}
                 </td>
                 <td data-label="กำไร/ขาดทุนสะสม" class="${data.totalGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.totalGainLoss)} <span class="cum-pct">${data.totalInvestment > 0 ? (data.totalGainLoss / data.totalInvestment * 100).toFixed(2) : '0.00'}%</span></td>
                 <td data-label="กำไร/ขาดทุนปีนี้" class="${data.annualGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.annualGainLoss)} <span class="yr-pct ${data.annualReturnPercent >= 0 ? 'positive' : 'negative'}">${data.annualReturnPercent.toFixed(2)}%</span></td>
                 <td data-label="% ผลตอบแทน" class="${data.annualReturnPercent >= 0 ? 'positive' : 'negative'}">${data.annualReturnPercent.toFixed(2)}%</td>
                 <td data-label="จัดการ">
-                    <button class="btn-small btn-secondary" onclick="saveSnapshot(${year}, ${data.totalInvestment})">
-                        ${data.isLocked ? 'แก้ไข' : 'บันทึกสิ้นปี'}
-                    </button>
+                    <span class="snap-act">${data.isLocked ? '<span class="snap-lock" title="บันทึกค่าสิ้นปีแล้ว (ล็อกไว้)">🔒</span>' : ''}<button class="btn-small btn-secondary" onclick="saveSnapshot(${year}, ${data.totalInvestment})">${data.isLocked ? 'แก้ไข' : 'บันทึกสิ้นปี'}</button></span>
                 </td>
             </tr>`;
         });
