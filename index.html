@@ -754,6 +754,12 @@
         /* ไอคอนล็อก (บันทึกค่าสิ้นปีแล้ว) อยู่คู่ปุ่มแก้ไข */
         .snap-act { display: inline-flex; align-items: center; gap: 6px; }
         .snap-lock { font-size: .9rem; line-height: 1; }
+
+        @media (max-width: 768px) {
+            /* ปุ่มบันทึก/แก้ไขกว้างเท่ากัน เริ่มตรงกันทุกปี · ล็อกอยู่หลังปุ่ม */
+            #yearly-summary-table .snap-act button { min-width: 78px; text-align: center; }
+            #yearly-summary-table td:nth-child(1) { min-width: 44px; }
+        }
 </style>
 </head>
 <body>
@@ -2179,7 +2185,7 @@
                 <td data-label="กำไร/ขาดทุนปีนี้" class="${data.annualGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.annualGainLoss)} <span class="yr-pct ${data.annualReturnPercent >= 0 ? 'positive' : 'negative'}">${data.annualReturnPercent.toFixed(2)}%</span></td>
                 <td data-label="% ผลตอบแทน" class="${data.annualReturnPercent >= 0 ? 'positive' : 'negative'}">${data.annualReturnPercent.toFixed(2)}%</td>
                 <td data-label="จัดการ">
-                    <span class="snap-act">${data.isLocked ? '<span class="snap-lock" title="บันทึกค่าสิ้นปีแล้ว (ล็อกไว้)">🔒</span>' : ''}<button class="btn-small btn-secondary" onclick="saveSnapshot(${year}, ${data.totalInvestment})">${data.isLocked ? 'แก้ไข' : 'บันทึกสิ้นปี'}</button></span>
+                    <span class="snap-act"><button class="btn-small btn-secondary" onclick="saveSnapshot(${year}, ${data.totalInvestment})">${data.isLocked ? 'แก้ไข' : 'บันทึกสิ้นปี'}</button>${data.isLocked ? '<span class="snap-lock" title="บันทึกค่าสิ้นปีแล้ว (ล็อกไว้)">🔒</span>' : ''}</span>
                 </td>
             </tr>`;
         });
