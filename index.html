@@ -760,6 +760,11 @@
             #yearly-summary-table .snap-act button { min-width: 78px; text-align: center; }
             #yearly-summary-table td:nth-child(1) { min-width: 44px; }
         }
+
+        @media (max-width: 768px) {
+            /* ตัวเลขหลัง "เงินต้นสะสม" กับ "ลงทุนเพิ่มปีนี้" เริ่มแนวเดียวกัน */
+            #yearly-summary-table td:nth-child(2)::before, #yearly-summary-table td:nth-child(3)::before { display: inline-block !important; width: 6.1em; margin-right: 2px !important; }
+        }
 </style>
 </head>
 <body>
