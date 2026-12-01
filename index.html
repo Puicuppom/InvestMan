@@ -819,6 +819,33 @@
             #retirement-yearly-table td.zero { display: none !important; }
             #retirement-yearly-table tr::after { content: ''; order: 1; flex-basis: 100%; height: 0; border-top: 1px dashed #e5e7eb; }
         }
+        /* ตารางเกษียณ v2: การ์ดเดียว แถวกะทัดรัด [ปี/อายุ] [ลงทุน·ผลตอบแทน·ถอน] [คงเหลือ] */
+        @media (max-width: 768px) {
+            #retirement-yearly-table tbody { gap: 0 !important; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+            #retirement-yearly-table tr { display: grid !important; grid-template-columns: 62px minmax(0,1fr) auto; column-gap: 10px !important; row-gap: 1px !important;
+                align-items: center; padding: 9px 14px !important; border: 0 !important; border-radius: 0 !important; border-top: 1px solid #eef0f2 !important; }
+            #retirement-yearly-table tr:first-child { border-top: 0 !important; }
+            #retirement-yearly-table tr::after { display: none !important; }
+            #retirement-yearly-table tr.retirement-milestone { background: #eef6fd !important; box-shadow: inset 3px 0 0 #3b82c4 !important; }
+            #retirement-yearly-table td.ry-year { grid-column: 1; grid-row: 1 / span 3; font-size: .9rem !important; line-height: 1.2; }
+            #retirement-yearly-table .ry-age { font-size: .7rem !important; margin-top: 1px; }
+            #retirement-yearly-table td.ry-bal { grid-column: 3; grid-row: 1 / span 3; font-size: 1rem !important; }
+            #retirement-yearly-table td.ry-in, #retirement-yearly-table td.ry-ret, #retirement-yearly-table td.ry-out {
+                grid-column: 2; font-size: .8rem !important; line-height: 1.35; font-weight: 600; }
+            #retirement-yearly-table td.ry-in::before, #retirement-yearly-table td.ry-ret::before, #retirement-yearly-table td.ry-out::before {
+                display: inline-block !important; width: 4.6em; margin: 0 !important; font-size: .72rem !important; font-weight: 500; color: #8a949b; }
+            #retirement-yearly-table td.ry-ret::before { content: 'ผลตอบแทน' !important; }
+            #retirement-yearly-table td.zero { display: none !important; }
+        }
+        @media (max-width: 768px) {
+            #retirement-yearly-table tr { grid-template-columns: 58px minmax(0,1fr) auto !important; column-gap: 14px !important; }
+            #retirement-yearly-table td.ry-in, #retirement-yearly-table td.ry-ret, #retirement-yearly-table td.ry-out {
+                display: flex !important; justify-content: space-between; align-items: baseline; gap: 8px; }
+            #retirement-yearly-table td.ry-in::before, #retirement-yearly-table td.ry-ret::before, #retirement-yearly-table td.ry-out::before { width: auto !important; }
+            #retirement-yearly-table tr.retirement-milestone .ry-age { color: #1d5fa8; font-weight: 700; }
+            #retirement-yearly-table td.ry-bal { min-width: 84px; }
+            #retirement-yearly-table td.zero { display: none !important; }
+        }
 </style>
 </head>
 <body>
@@ -2336,7 +2363,7 @@
         document.getElementById('retirement-yearly-table').innerHTML = `
             <thead><tr><th scope="col">ปี พ.ศ.</th><th scope="col">ต้นงวด</th><th scope="col">ลงทุน</th><th scope="col">ผลตอบแทน</th><th scope="col">ถอน</th><th scope="col">คงเหลือ</th></tr></thead>
             <tbody>${data.yearlyBalances.map(row => `<tr class="${row.stage === 'ปีเกษียณ' ? 'retirement-milestone' : ''}">
-                <td data-label="ปี พ.ศ." class="ry-year" aria-label="ปี ${row.year}${row.stage === 'ปีเกษียณ' ? ' เกษียณ' : ''}">${row.year}<small class="ry-age">อายุ ${row.age}${row.stage === 'ปีเกษียณ' ? ' · เกษียณ' : ''}</small></td>
+                <td data-label="ปี พ.ศ." class="ry-year" aria-label="ปี ${row.year}${row.stage === 'ปีเกษียณ' ? ' เกษียณ' : ''}">${row.year}<small class="ry-age">${row.stage === 'ปีเกษียณ' ? 'เกษียณ ' : 'อายุ '}${row.age}</small></td>
                 ${moneyCell('ต้นงวด', row.opening, 'ry-open')}${moneyCell('ลงทุน', row.contribution, 'ry-in')}
                 ${moneyCell('ผลตอบแทน', row.returns, 'ry-ret')}${moneyCell('ถอน', row.withdrawal, 'ry-out')}${moneyCell('คงเหลือ', row.balance, 'ry-bal')}
             </tr>`).join('')}</tbody>`;
