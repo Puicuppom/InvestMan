@@ -814,7 +814,6 @@
             #retirement-yearly-table td.ry-in::before, #retirement-yearly-table td.ry-ret::before, #retirement-yearly-table td.ry-out::before {
                 content: attr(data-label) !important; display: block !important; font-size: .72rem; font-weight: 500; color: #6b7280; margin: 0 0 1px; }
             #retirement-yearly-table td.ry-ret { color: #0F7A43; }
-            #retirement-yearly-table td.ry-ret::after { content: ''; }
             #retirement-yearly-table td.ry-out { color: #b45309; }
             #retirement-yearly-table td.zero { display: none !important; }
             #retirement-yearly-table tr::after { content: ''; order: 1; flex-basis: 100%; height: 0; border-top: 1px dashed #e5e7eb; }
@@ -845,6 +844,17 @@
             #retirement-yearly-table tr.retirement-milestone .ry-age { color: #1d5fa8; font-weight: 700; }
             #retirement-yearly-table td.ry-bal { min-width: 84px; }
             #retirement-yearly-table td.zero { display: none !important; }
+        }
+        /* หัวคอลัมน์สำหรับมือถือ (ติดบนใต้แถบแท็บ) */
+        #retirement-yearly-table .ry-mhead { display: none; }
+        @media (max-width: 768px) {
+            #retirement-yearly-table thead { display: block !important; position: sticky; top: 56px; z-index: 5; }
+            #retirement-yearly-table thead tr:first-child { display: none !important; }
+            #retirement-yearly-table thead tr.ry-mhead { display: grid !important; grid-template-columns: 58px minmax(0,1fr) auto; column-gap: 14px;
+                padding: 8px 14px !important; margin: 0 0 6px !important; background: #f3f7f5 !important; border: 1px solid #e3ece7 !important; border-radius: 10px !important; box-shadow: 0 2px 6px rgba(0,0,0,.05) !important; }
+            #retirement-yearly-table thead tr.ry-mhead th { position: static !important; display: block !important; padding: 0 !important; border: 0 !important; box-shadow: none !important;
+                background: transparent !important; font-size: .75rem !important; font-weight: 700; color: #5f6b73; text-align: left !important; white-space: nowrap; }
+            #retirement-yearly-table thead tr.ry-mhead th:last-child { text-align: right !important; min-width: 84px; }
         }
 </style>
 </head>
@@ -2361,7 +2371,7 @@
         const wholeBaht = value => value.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
         const moneyCell = (label, value, cls = '') => `<td data-label="${label}" class="${cls}${Math.round(value) === 0 ? ' zero' : ''}" title="${formatter.format(value)}" aria-label="${label} ${formatter.format(value)}">${wholeBaht(value)}</td>`;
         document.getElementById('retirement-yearly-table').innerHTML = `
-            <thead><tr><th scope="col">ปี พ.ศ.</th><th scope="col">ต้นงวด</th><th scope="col">ลงทุน</th><th scope="col">ผลตอบแทน</th><th scope="col">ถอน</th><th scope="col">คงเหลือ</th></tr></thead>
+            <thead><tr><th scope="col">ปี พ.ศ.</th><th scope="col">ต้นงวด</th><th scope="col">ลงทุน</th><th scope="col">ผลตอบแทน</th><th scope="col">ถอน</th><th scope="col">คงเหลือ</th></tr><tr class="ry-mhead" aria-hidden="true"><th>ปี</th><th>ระหว่างปี</th><th>เงินสะสม</th></tr></thead>
             <tbody>${data.yearlyBalances.map(row => `<tr class="${row.stage === 'ปีเกษียณ' ? 'retirement-milestone' : ''}">
                 <td data-label="ปี พ.ศ." class="ry-year" aria-label="ปี ${row.year}${row.stage === 'ปีเกษียณ' ? ' เกษียณ' : ''}">${row.year}<small class="ry-age">${row.stage === 'ปีเกษียณ' ? 'เกษียณ ' : 'อายุ '}${row.age}</small></td>
                 ${moneyCell('ต้นงวด', row.opening, 'ry-open')}${moneyCell('ลงทุน', row.contribution, 'ry-in')}
