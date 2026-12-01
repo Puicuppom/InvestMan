@@ -777,6 +777,23 @@
             .dashboard .card:nth-child(3) .amount { font-size: .9rem !important; }
             .dashboard .card:nth-child(3) .sub-amount { font-size: .85rem !important; min-width: 70px; }
         }
+        /* เกษียณ: ผลลัพธ์แบบการ์ดเด่น (แนวเดียวกับพอร์ตรวมทั้งหมด) */
+        #retirement-view .results { background: transparent !important; border: 0 !important; padding: 0 !important; margin-top: 22px !important; }
+        #retirement-view .ret-heros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        #retirement-view .ret-hero { padding: 16px 18px; border: 1px solid #cfe9da; border-radius: 16px;
+            background: linear-gradient(135deg, #f1fbf5 0%, #ffffff 70%); box-shadow: 0 1px 3px rgba(15,122,67,.06); min-width: 0; }
+        #retirement-view .ret-hero.alt { border-color: #cfe0f3; background: linear-gradient(135deg, #f0f6fd 0%, #ffffff 70%); }
+        #retirement-view .ret-hero .rh-label { font-size: .85rem; font-weight: 600; color: #5f6b73; }
+        #retirement-view .ret-hero .rh-big { font-size: 2rem; font-weight: 800; line-height: 1.15; margin: 6px 0 4px; color: #0F7A43; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        #retirement-view .ret-hero.alt .rh-big { color: #1d5fa8; }
+        #retirement-view .ret-hero .rh-sub { font-size: .9rem; color: #5f6b73; }
+        #retirement-view .ret-hero span { font-weight: 700 !important; color: inherit !important; }
+        #retirement-view .ret-hero .rh-sub span { color: #1f2a30 !important; }
+        #retirement-view .yearly-projection { margin-top: 18px !important; }
+        @media (max-width: 768px) {
+            #retirement-view .ret-heros { grid-template-columns: 1fr; gap: 10px; }
+            #retirement-view .ret-hero .rh-big { font-size: 1.9rem; }
+        }
 </style>
 </head>
 <body>
@@ -887,12 +904,18 @@
                         <p id="error-message" class="error"></p>
                     </form>
                     <div id="results" class="results hidden">
-                        <h2>สรุปผลการคำนวณ</h2>
-                        <p>คุณจะลงทุนเป็นเวลา <span id="yearsToInvest"></span></p>
-                        <p>เงินที่จะมี ณ วันเกษียณอายุ <span id="ageAtRetirement"></span> ปี: <span id="retirementTotal"></span></p>
-                        <hr>
-                        <p>คุณจะมีเงินใช้หลังเกษียณไปอีก <span id="yearsInRetirement"></span> ปี</p>
-                        <p>เงินที่ใช้ได้ต่อเดือนจนถึงอายุ <span id="ageAtEnd"></span> ปี: <span id="monthlyWithdrawal"></span></p>
+                        <div class="ret-heros">
+                            <div class="ret-hero">
+                                <div class="rh-label">เงินตอนเกษียณ · อายุ <span id="ageAtRetirement"></span> ปี</div>
+                                <div class="rh-big" id="retirementTotal"></div>
+                                <div class="rh-sub">ลงทุนอีก <span id="yearsToInvest"></span></div>
+                            </div>
+                            <div class="ret-hero alt">
+                                <div class="rh-label">ใช้ได้ต่อเดือน · ถึงอายุ <span id="ageAtEnd"></span> ปี</div>
+                                <div class="rh-big" id="monthlyWithdrawal"></div>
+                                <div class="rh-sub">ใช้ต่อได้อีก <span id="yearsInRetirement"></span> ปี หลังเกษียณ</div>
+                            </div>
+                        </div>
                         <div class="yearly-projection">
                             <h3 id="retirement-yearly-title">ยอดรายปี</h3>
                             <p>หน่วย: บาท · สีฟ้า = ปีเกษียณ</p>
