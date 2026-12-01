@@ -452,7 +452,67 @@
             #summary-table .details-content .investment-item > div:first-child { display: flex; }
             .investment-item-actions { flex-wrap: wrap; row-gap: 8px; }
         }
-    </style>
+    
+        /* ═══ มือถือ: กระชับ อ่านง่าย (ปรับ UX ทั้งแอป) ═══ */
+        @media (max-width: 768px) {
+            .container { padding: 10px 12px 28px; }
+            /* หัวแอป: แถบเดียว โลโก้เล็ก + อีเมล + ปุ่มออก */
+            header { flex-direction: row; align-items: center; gap: 10px; text-align: left; margin-bottom: 12px; padding: 10px 12px; border-radius: 16px; }
+            header::before { width: 140px; height: 140px; top: -70px; right: -40px; }
+            header::after { display: none; }
+            .brand-logo { width: 46px; height: 46px; padding: 2px; margin: 0; flex: none; }
+            header p#user-email-display { flex: 1; min-width: 0; margin: 0; font-size: .8rem; background: none; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #logout-btn { margin: 0; padding: 6px 12px; font-size: .8rem; width: auto; flex: none; }
+            /* ตัวเลขสรุป 3 ช่อง */
+            .dashboard { gap: 8px; margin-bottom: 10px; }
+            .dashboard .card { padding: 10px 6px; border-radius: 12px; }
+            .card h3 { font-size: .72rem; margin-bottom: 4px; }
+            .card .amount { font-size: 1rem; }
+            .card .sub-amount { font-size: .72rem; margin-top: 2px; }
+            .ip-bar { margin-bottom: 10px; }
+            /* แท็บ: บรรทัดเดียว ติดบนเวลาเลื่อน */
+            .view-toggle { position: sticky; top: 6px; z-index: 20; margin-bottom: 12px; border-radius: 999px; border: 0; background: #e3eee8; padding: 3px; gap: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+            .view-toggle-btn { padding: 8px 4px; font-size: .9rem; border-radius: 999px; background: transparent; white-space: nowrap; }
+            /* หัวข้อ/กล่อง */
+            .section { padding: 14px 12px; border-radius: 14px; margin-bottom: 14px; }
+            .section-title { font-size: 1.15rem; text-align: left; margin-bottom: 12px; }
+            .form-group { margin-bottom: 12px; }
+            .form-group label { margin-bottom: 4px; font-size: .88rem; }
+            .form-group input, .form-group select { padding: 10px 12px; }
+            /* การ์ดตาราง (สรุปตามประเภท + รายปี): หัวเขียว + ตัวเลข 2 คอลัมน์ */
+            #summary-table tr.summary-row, #yearly-summary-table tr { display: grid !important; grid-template-columns: 1fr 1fr; border-radius: 14px; margin-bottom: 10px; }
+            #summary-table tr.summary-row td:first-child { grid-column: 1 / -1; font-size: 1rem; padding: 10px 14px; }
+            #summary-table tr.summary-row td:not(:first-child), #yearly-summary-table td:not(:first-child) {
+                display: flex !important; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+                text-align: left !important; padding: 8px 14px; border-bottom: 1px solid #f0f0f0; font-size: 1rem;
+            }
+            #summary-table tr.summary-row td:not(:first-child)::before, #yearly-summary-table td:not(:first-child)::before { font-size: .72rem; font-weight: 400; color: #6c757d; margin: 0 0 1px; }
+            #summary-table tr.summary-row td:nth-child(odd):not(:first-child), #yearly-summary-table td:nth-child(odd):not(:first-child) { border-left: 1px solid #f0f0f0; }
+            #summary-table tr.summary-row td.desktop-only-cell { display: none !important; }
+            #yearly-summary-table td:first-child { grid-column: 1 / -1; display: flex !important; justify-content: flex-start; gap: 6px; background: var(--primary-color); color: #fff; font-weight: 700 !important; font-size: 1rem; padding: 10px 14px; }
+            #yearly-summary-table td:first-child::before { color: rgba(255,255,255,.8); font-weight: 500; margin: 0; }
+            #yearly-summary-table td:last-child { grid-column: 1 / -1; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; border-bottom: 0; }
+            #yearly-summary-table td:last-child::before { font-size: .8rem; }
+            #summary-table .details-row:not(.hidden) { display: block !important; margin-top: -10px !important; }
+            #summary-table .details-row.hidden { display: none !important; }
+            .filter-container { padding: 8px 10px !important; margin-bottom: 12px !important; gap: 8px !important; }
+            .filter-container label { font-size: .75rem !important; margin-bottom: 2px !important; }
+            .filter-container select { padding: 6px 8px !important; font-size: .9rem !important; }
+            header p#user-email-display { padding-left: 2px; }
+            /* ปุ่มลัดในฟอร์มเพิ่มรายการ: เรียงแถวเดียว ขอบเขียว */
+            .asset-type-header > div { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+            .asset-type-header .btn-small { width: 100%; padding: 7px 4px; font-size: .75rem; border-radius: 10px; background: #fff; color: var(--primary-color); border: 1px solid var(--primary-color); white-space: nowrap; }
+            /* ฟอร์มเกษียณ: 2 ช่องต่อแถว */
+            #retirement-form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+            #retirement-form .button-group, #retirement-form .error { grid-column: 1 / -1; }
+            #retirement-view h1 { font-size: 1.15rem; text-align: left; margin-bottom: 12px; }
+            #retirement-view label { margin-bottom: 4px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            #retirement-view .button-group { margin-top: 8px; gap: 10px; }
+            #retirement-view button { font-size: 1rem; }
+            #retirement-view .results p { font-size: .98rem; }
+            #retirement-form label { font-size: .8rem; }
+        }
+</style>
 </head>
 <body>
     <div class="container">
@@ -494,9 +554,9 @@
             </div>
 
             <div class="view-toggle">
-                <button class="view-toggle-btn active" onclick="setView('summary')">สรุปตามประเภท</button>
-                <button class="view-toggle-btn" onclick="setView('analysis')">วิเคราะห์รายปี</button>
-                <button class="view-toggle-btn" onclick="setView('retirement')">คำนวณเกษียณ</button>
+                <button class="view-toggle-btn active" onclick="setView('summary')" title="สรุปตามประเภท">📊 สรุป</button>
+                <button class="view-toggle-btn" onclick="setView('analysis')" title="วิเคราะห์รายปี">📈 รายปี</button>
+                <button class="view-toggle-btn" onclick="setView('retirement')" title="คำนวณเกษียณ">🏖️ เกษียณ</button>
             </div>
 
             <div id="summary-view">
@@ -532,15 +592,15 @@
                     <h1>คำนวณเงินเกษียณ</h1>
                     <form id="retirement-form">
                         <div class="form-group">
-                            <label for="initialInvestment">เงินลงทุนตั้งต้น (บาท)</label>
+                            <label for="initialInvestment">เงินตั้งต้น (บาท)</label>
                             <input type="text" id="initialInvestment" class="format-number" inputmode="numeric" placeholder="ข้อมูลจากพอร์ตปัจจุบัน" required>
                         </div>
                         <div class="form-group">
-                            <label for="monthlyInvestment">เงินลงทุนต่อเดือน (บาท)</label>
+                            <label for="monthlyInvestment">ลงทุนต่อเดือน (บาท)</label>
                             <input type="text" id="monthlyInvestment" class="format-number" inputmode="numeric" placeholder="เช่น 5,000" required>
                         </div>
                         <div class="form-group">
-                            <label for="annualReturn">ผลตอบแทนที่คาดหวังต่อปี (%)</label>
+                            <label for="annualReturn">ผลตอบแทนต่อปี (%)</label>
                             <input type="number" id="annualReturn" placeholder="เช่น 8" step="0.1" required>
                         </div>
                         <div class="form-group">
@@ -548,11 +608,11 @@
                             <input type="date" id="birthDate" required>
                         </div>
                         <div class="form-group">
-                            <label for="retirementAge">อายุที่ต้องการเกษียณ (ปี)</label>
+                            <label for="retirementAge">อายุเกษียณ (ปี)</label>
                             <input type="number" id="retirementAge" placeholder="เช่น 60" required>
                         </div>
                         <div class="form-group">
-                            <label for="lifeExpectancy">อายุที่คาดว่าจะเสียชีวิต (ปี)</label>
+                            <label for="lifeExpectancy">อายุขัยที่คาด (ปี)</label>
                             <input type="number" id="lifeExpectancy" placeholder="เช่น 85" required>
                         </div>
                         <div class="button-group">
@@ -593,7 +653,7 @@
                         <div class="asset-type-header">
                             <label for="asset_type">ประเภทสินทรัพย์</label>
                             <div class="asset-type-header-actions">
-                                <button type="button" id="open-sell-modal-btn" class="btn-small btn-secondary">ขายสินทรัพย์ (FIFO)</button>
+                                <button type="button" id="open-sell-modal-btn" class="btn-small btn-secondary">ขาย (FIFO)</button>
                                 <button type="button" id="open-spend-cash-btn" class="btn-small btn-secondary">ใช้/ถอนเงินสด</button>
                                 <button type="button" id="manage-asset-types-btn" class="btn-small btn-secondary">จัดการประเภท</button>
                             </div>
