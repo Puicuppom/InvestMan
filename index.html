@@ -719,6 +719,27 @@
             #yearly-summary-table td:nth-child(3)::before { content: "เงินต้นสะสม" !important; }
             #yearly-summary-table td:nth-child(2)::before { content: "ลงทุนเพิ่มปีนี้" !important; }
         }
+
+        /* ═══ มือถือ รายปี: ป้าย % ขนาดเท่ากัน · ปุ่มบันทึกอยู่ข้างปี ═══ */
+        @media (max-width: 768px) {
+            #yearly-summary-table tr {
+                grid-template-columns: auto minmax(0, 1fr) auto !important;
+                grid-template-areas: "head act val" "cost cost cum" "new new yr" !important;
+            }
+            #yearly-summary-table td:nth-child(7) { display: none !important; }
+            #yearly-summary-table td:nth-child(5), #yearly-summary-table td:nth-child(6) {
+                display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-end; gap: 6px;
+                justify-self: end; white-space: nowrap; font-size: .8rem !important; font-weight: 600 !important;
+            }
+            #yearly-summary-table td:nth-child(6) .yr-pct { display: inline-block !important; }
+            #yearly-summary-table .cum-pct, #yearly-summary-table .yr-pct {
+                min-width: 62px; text-align: center; margin: 0 !important; padding: 2px 6px !important;
+                font-size: .78rem !important; font-weight: 700; border-radius: 6px; box-sizing: border-box;
+            }
+            #yearly-summary-table td:nth-child(3), #yearly-summary-table td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+            #yearly-summary-table td:nth-child(8) { grid-area: act; justify-self: start !important; align-self: center; padding: 0 0 0 8px !important; }
+            #yearly-summary-table td:nth-child(8) button { padding: 2px 10px !important; font-size: .7rem !important; }
+        }
 </style>
 </head>
 <body>
