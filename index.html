@@ -688,6 +688,18 @@
             #yearly-summary-table td:nth-child(2), #yearly-summary-table td:nth-child(6), #yearly-summary-table td:nth-child(7) { font-size: .75rem !important; opacity: .9; }
             #yearly-summary-table td:nth-child(7) { padding: 0 6px !important; }
         }
+
+        /* % เป็นป้ายมีพื้นหลัง (ทุกขนาดจอ) · คอม: % ปีนี้รวมในช่องกำไรปีนี้ */
+        .cum-pct, .yr-pct { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 700; font-size: .85em; margin-left: 6px; }
+        td.positive .cum-pct, .yr-pct.positive { background: #e7f6ec; }
+        td.negative .cum-pct, .yr-pct.negative { background: #fdecee; }
+        @media (min-width: 769px) {
+            #yearly-summary-table th:nth-child(7), #yearly-summary-table td:nth-child(7) { display: none; }
+        }
+        @media (max-width: 768px) {
+            #yearly-summary-table td:nth-child(6) .yr-pct { display: none !important; }
+            #yearly-summary-table td:nth-child(5) .cum-pct { margin-left: 0; }
+        }
 </style>
 </head>
 <body>
@@ -2109,8 +2121,8 @@
                 <td data-label="มูลค่าพอร์ตสิ้นปี" style="${data.isLocked ? 'font-weight:bold; color:var(--primary-color);' : ''}">
                     ${formatAbbreviatedMoney(data.portfolioValue)} ${data.isLocked ? '🔒' : ''}
                 </td>
-                <td data-label="กำไร/ขาดทุนสะสม" class="${data.totalGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.totalGainLoss)} <span class="cum-pct">(${data.totalInvestment > 0 ? (data.totalGainLoss / data.totalInvestment * 100).toFixed(2) : '0.00'}%)</span></td>
-                <td data-label="กำไร/ขาดทุนปีนี้" class="${data.annualGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.annualGainLoss)}</td>
+                <td data-label="กำไร/ขาดทุนสะสม" class="${data.totalGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.totalGainLoss)} <span class="cum-pct">${data.totalInvestment > 0 ? (data.totalGainLoss / data.totalInvestment * 100).toFixed(2) : '0.00'}%</span></td>
+                <td data-label="กำไร/ขาดทุนปีนี้" class="${data.annualGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.annualGainLoss)} <span class="yr-pct ${data.annualReturnPercent >= 0 ? 'positive' : 'negative'}">${data.annualReturnPercent.toFixed(2)}%</span></td>
                 <td data-label="% ผลตอบแทน" class="${data.annualReturnPercent >= 0 ? 'positive' : 'negative'}">${data.annualReturnPercent.toFixed(2)}%</td>
                 <td data-label="จัดการ">
                     <button class="btn-small btn-secondary" onclick="saveSnapshot(${year}, ${data.totalInvestment})">
