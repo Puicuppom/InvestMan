@@ -1472,36 +1472,45 @@
      * กันซ้ำ: ดึงรายการล่าสุดจากฐานข้อมูลก่อนเสมอ แล้วนับ (วันที่ + จำนวน) เทียบกับรายการเติมเงิน
      * รายการชื่อเก่า "InvestPui · พอร์ต" → เปลี่ยนเป็นชื่อใหม่ · ที่เกินจำนวนเติมจริง (ซ้ำ) → ลบ */
     const IP_LEGACY = (pf) => `InvestPui · ${pf}`;
-    const ipDefaultName = (type, rows) => {
-        const mine = rows.filter(r => r.asset_type === type && !String(r.asset_name || '').startsWith('InvestPui · ') && r.asset_name !== CASH_ASSET_NAME)
-            .sort((a, b) => String(b.investment_date).localeCompare(String(a.investment_date)));
-        return mine[0]?.asset_name || 'InvestPui';
-    };
+    // ทุกพอร์ตใช้ชื่อ DIME (โบรกที่ใช้) · ตั้งชื่ออื่นต่อพอร์ตได้ในหน้าตั้งค่า
+    const IP_DEFAULT_NAME = 'DIME';
+    const ipDefaultName = () => IP_DEFAULT_NAME;
+    // รายการที่ลงทุนแมนสร้างจาก InvestPui เริ่มวันนี้ → ลบ/แก้ได้เฉพาะช่วงนี้ (ไม่แตะรายการเก่าที่บันทึกเอง)
+    const IP_SINCE = '2026-12-01';
     const ipImportDeposits = async (summary, map, cfg) => {
         const { data: { user } } = await db.auth.getUser();
         if (!user) return 0;
-        const pfs = (summary.portfolios || []).filter(p => map[p.id] && (p.deposits || []).length);
+        const pfs = (summary.portfolios || []).filter(p => map[p.id] && (p.hasLedger || (p.deposits || []).length));
         if (!pfs.length) return 0;
         const { data: rows, error: readErr } = await db.from('investments').select('id, asset_type, asset_name, amount, investment_date').eq('user_id', user.id);
         if (readErr) throw readErr;
         const bangkokDate = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
         const key = (date, amt) => `${date}|${Math.round(Number(amt) * 100)}`;
         const inserts = [], renames = [], removes = [];
+        // รวมตาม (ประเภท + ชื่อ) — หลายพอร์ตใช้ชื่อ DIME ในประเภทเดียวกันได้ ต้องเทียบรวมกัน ไม่งั้นลบของกันและกัน
+        const groups = new Map();
         for (const p of pfs) {
             const type = map[p.id];
-            const name = (cfg.names && cfg.names[p.id]) || ipDefaultName(type, rows);
-            const legacy = IP_LEGACY(p.name);
-            const need = {};
-            for (const d of p.deposits) if (d.thb > 0) { const k = key(bangkokDate(d.at), d.thb); (need[k] = need[k] || []).push(d); }
-            for (const [k, list] of Object.entries(need)) {
-                const [date, cents] = k.split('|');
-                const same = rows.filter(r => r.asset_type === type && key(r.investment_date, r.amount) === k && (r.asset_name === name || r.asset_name === legacy))
-                    .sort((a, b) => (a.asset_name === name ? 0 : 1) - (b.asset_name === name ? 0 : 1));
-                same.forEach((r, idx) => {
-                    if (idx < list.length) { if (r.asset_name !== name) renames.push({ id: r.id, to: name }); }
-                    else if (r.asset_name === legacy) removes.push(r.id);
+            const name = (cfg.names && cfg.names[p.id]) || ipDefaultName();
+            const g = groups.get(type + '||' + name) || { type, name, legacies: new Set(), need: {} };
+            g.legacies.add(IP_LEGACY(p.name));
+            for (const d of p.deposits || []) if (d.thb > 0) { const k = key(bangkokDate(d.at), d.thb); g.need[k] = (g.need[k] || 0) + 1; }
+            groups.set(type + '||' + name, g);
+        }
+        for (const { type, name, legacies, need } of groups.values()) {
+            // รายการ (ชื่อใหม่/ชื่อเก่า) ตั้งแต่วันเริ่มเชื่อม → เทียบกับรายการเติมที่ยังเหลือ
+            const mine = rows.filter(r => r.asset_type === type && (r.asset_name === name || legacies.has(r.asset_name)) && String(r.investment_date) >= IP_SINCE);
+            const byKey = {};
+            for (const r of mine) (byKey[key(r.investment_date, r.amount)] = byKey[key(r.investment_date, r.amount)] || []).push(r);
+            for (const k of new Set([...Object.keys(need), ...Object.keys(byKey)])) {
+                const want = need[k] || 0;
+                const have = (byKey[k] || []).sort((a, b) => (a.asset_name === name ? 0 : 1) - (b.asset_name === name ? 0 : 1));
+                have.forEach((r, idx) => {
+                    if (idx < want) { if (r.asset_name !== name) renames.push({ id: r.id, to: name }); }
+                    else removes.push(r.id); // ซ้ำ หรือถอนคืนแล้วใน InvestPui
                 });
-                for (let n = same.length; n < list.length; n++) {
+                const [date, cents] = k.split('|');
+                for (let n = have.length; n < want; n++) {
                     const amt = Number(cents) / 100;
                     inserts.push({ user_id: user.id, asset_type: type, asset_name: name, amount: amt, current_value: amt, investment_date: date, funded_from_cash: false });
                 }
@@ -1512,7 +1521,7 @@
         if (inserts.length) { const { error } = await db.from('investments').insert(inserts); if (error) throw error; }
         const changed = inserts.length + renames.length + removes.length;
         if (changed) await fetchAllInvestments();
-        return inserts.length;
+        return inserts.length + removes.length;
     };
     let ipBusy = null;
     const ipSync = (manual = false) => {
@@ -1524,7 +1533,7 @@
     const ipSyncRun = async (manual = false) => {
         const cfg = ipLoad();
         if (!manual && cfg.disabled) return;
-        if (!manual && cfg.lastSync && Date.now() - cfg.lastSync < 10 * 60000) { ipShowLast(cfg); return; }
+        if (!manual && cfg.lastSync && Date.now() - cfg.lastSync < 60000) { ipShowLast(cfg); return; }
         ipStatus('<span class="ip-line"><b>InvestPui</b> กำลังดึงมูลค่าพอร์ต…</span>');
         document.getElementById('ip-sync-btn')?.classList.add('spin');
         try {
@@ -1537,7 +1546,7 @@
                 const type = map[p.id];
                 if (!type || p.investedThb == null) continue;
                 // พอร์ตที่มีการเติมเงิน: เงินที่ยังไม่ได้ซื้อหุ้น (เงินสด) ก็เป็นส่วนของเงินลงทุนนี้ → นับมูลค่าด้วย
-                const withCash = cfg.includeCash || (p.deposits || []).length > 0;
+                const withCash = cfg.includeCash || p.hasLedger || (p.deposits || []).length > 0;
                 totals[type] = (totals[type] || 0) + p.investedThb + (withCash ? (p.cashThb || 0) : 0);
             }
             const missing = (summary.portfolios || []).filter(p => map[p.id]).flatMap(p => p.missing || []);
@@ -1548,7 +1557,7 @@
                 const err = await applyTypeTotal(type, total);
                 if (err) skipped.push(`${type}: ${err.message}`); else changed.push(`${type} ฿${formatMoney(total)}`);
             }
-            const next = { ...cfg, map, lastSync: Date.now(), lastTotals: totals, lastChanged: changed.length, lastText: [imported ? `บันทึกเงินลงทุนเพิ่ม ${imported} รายการ` : '', changed.length ? changed.join(' · ') : 'มูลค่าตรงกับพอร์ตแล้ว'].filter(Boolean).join(' · ') };
+            const next = { ...cfg, map, lastSync: Date.now(), lastTotals: totals, lastChanged: changed.length, lastText: [imported ? `อัปเดตเงินลงทุนจาก InvestPui ${imported} รายการ` : '', changed.length ? changed.join(' · ') : 'มูลค่าตรงกับพอร์ตแล้ว'].filter(Boolean).join(' · ') };
             ipSave(next);
             if (changed.length || imported) await fetchAllInvestments();
             ipShowLast(next, skipped.concat(missing.length ? [`ไม่พบราคา: ${missing.join(', ')}`] : []));
@@ -1572,7 +1581,7 @@
             <div class="ip-map-row">
                 <div>${escapeHtml(p.name)}<small>${p.cur === 'THB' ? 'กองทุนรวม' : 'หุ้น (USD)'} · ฿${formatMoney(p.investedThb || 0)}${p.cashThb ? ` + เงินสด ฿${formatMoney(p.cashThb)}` : ''}</small></div>
                 <select data-pf="${escapeHtml(p.id)}">${opts(map[p.id] || '')}</select>
-                <input type="text" data-pf-name="${escapeHtml(p.id)}" value="${escapeHtml((cfg.names || {})[p.id] || '')}" placeholder="ชื่อรายการเมื่อเติมเงิน · ${escapeHtml(map[p.id] ? ipDefaultName(map[p.id], allInvestments) : 'เช่น DIME')}" style="grid-column:1/-1">
+                <input type="text" data-pf-name="${escapeHtml(p.id)}" value="${escapeHtml((cfg.names || {})[p.id] || '')}" placeholder="ชื่อรายการเมื่อเติมเงิน · ${escapeHtml(map[p.id] ? ipDefaultName() : 'เช่น DIME')}" style="grid-column:1/-1">
             </div>`).join('') || '<p class="form-info">ไม่พบพอร์ต</p>';
     };
     const ipOpenSettings = async () => {
