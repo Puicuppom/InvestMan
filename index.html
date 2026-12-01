@@ -711,6 +711,14 @@
             #yearly-summary-table tr { grid-template-areas: "head val val" "cost cum cum" "new yr pct" "act act act" !important; row-gap: 6px !important; }
             #yearly-summary-table td:nth-child(8) { justify-self: start !important; padding-top: 2px !important; }
         }
+
+        /* ═══ มือถือ: คำที่เข้าใจง่าย (เงินต้น · ลงทุนเพิ่มปีนี้) ═══ */
+        @media (max-width: 768px) {
+            .dashboard .card:nth-child(1) h3::after { content: "เงินต้น" !important; }
+            #summary-table tr.summary-row td:nth-child(2)::before { content: "เงินต้น" !important; }
+            #yearly-summary-table td:nth-child(3)::before { content: "เงินต้นสะสม" !important; }
+            #yearly-summary-table td:nth-child(2)::before { content: "ลงทุนเพิ่มปีนี้" !important; }
+        }
 </style>
 </head>
 <body>
