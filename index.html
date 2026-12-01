@@ -1477,50 +1477,55 @@
     const ipDefaultName = () => IP_DEFAULT_NAME;
     // รายการที่ลงทุนแมนสร้างจาก InvestPui เริ่มวันนี้ → ลบ/แก้ได้เฉพาะช่วงนี้ (ไม่แตะรายการเก่าที่บันทึกเอง)
     const IP_SINCE = '2026-12-01';
+    /* บันทึกครั้งเดียวต่อรายการเติม: จำรหัสรายการที่บันทึกแล้วไว้ในบัญชีผู้ใช้ (ใช้ได้ทุกเครื่อง)
+     * → ลบเองในลงทุนแมนแล้วจะไม่กลับมาอีก · ยกเลิก/ถอนคืนใน InvestPui → ลบรายการนั้นที่นี่ */
     const ipImportDeposits = async (summary, map, cfg) => {
         const { data: { user } } = await db.auth.getUser();
         if (!user) return 0;
-        const pfs = (summary.portfolios || []).filter(p => map[p.id] && (p.hasLedger || (p.deposits || []).length));
-        if (!pfs.length) return 0;
-        const { data: rows, error: readErr } = await db.from('investments').select('id, asset_type, asset_name, amount, investment_date').eq('user_id', user.id);
-        if (readErr) throw readErr;
+        const meta = user.user_metadata || {};
+        const boot = !meta.ipImported; // ครั้งแรก: นับว่าที่มีอยู่ตอนนี้บันทึกแล้ว (ที่ลบเองไปก่อนหน้า ไม่เพิ่มกลับ)
+        const imported = { ...(meta.ipImported || {}) };
         const bangkokDate = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
         const key = (date, amt) => `${date}|${Math.round(Number(amt) * 100)}`;
-        const inserts = [], renames = [], removes = [];
-        // รวมตาม (ประเภท + ชื่อ) — หลายพอร์ตใช้ชื่อ DIME ในประเภทเดียวกันได้ ต้องเทียบรวมกัน ไม่งั้นลบของกันและกัน
-        const groups = new Map();
-        for (const p of pfs) {
+        const live = new Map();
+        for (const p of summary.portfolios || []) {
             const type = map[p.id];
+            if (!type) continue;
             const name = (cfg.names && cfg.names[p.id]) || ipDefaultName();
-            const g = groups.get(type + '||' + name) || { type, name, legacies: new Set(), need: {} };
-            g.legacies.add(IP_LEGACY(p.name));
-            for (const d of p.deposits || []) if (d.thb > 0) { const k = key(bangkokDate(d.at), d.thb); g.need[k] = (g.need[k] || 0) + 1; }
-            groups.set(type + '||' + name, g);
-        }
-        for (const { type, name, legacies, need } of groups.values()) {
-            // รายการ (ชื่อใหม่/ชื่อเก่า) ตั้งแต่วันเริ่มเชื่อม → เทียบกับรายการเติมที่ยังเหลือ
-            const mine = rows.filter(r => r.asset_type === type && (r.asset_name === name || legacies.has(r.asset_name)) && String(r.investment_date) >= IP_SINCE);
-            const byKey = {};
-            for (const r of mine) (byKey[key(r.investment_date, r.amount)] = byKey[key(r.investment_date, r.amount)] || []).push(r);
-            for (const k of new Set([...Object.keys(need), ...Object.keys(byKey)])) {
-                const want = need[k] || 0;
-                const have = (byKey[k] || []).sort((a, b) => (a.asset_name === name ? 0 : 1) - (b.asset_name === name ? 0 : 1));
-                have.forEach((r, idx) => {
-                    if (idx < want) { if (r.asset_name !== name) renames.push({ id: r.id, to: name }); }
-                    else removes.push(r.id); // ซ้ำ หรือถอนคืนแล้วใน InvestPui
-                });
-                const [date, cents] = k.split('|');
-                for (let n = have.length; n < want; n++) {
-                    const amt = Number(cents) / 100;
-                    inserts.push({ user_id: user.id, asset_type: type, asset_name: name, amount: amt, current_value: amt, investment_date: date, funded_from_cash: false });
-                }
+            for (const d of p.deposits || []) if (d.thb > 0) {
+                const date = bangkokDate(d.at);
+                live.set(d.id, { p: p.id, t: type, n: name, legacy: IP_LEGACY(p.name), date, amt: Math.round(d.thb * 100) / 100, k: key(date, d.thb) });
             }
+        }
+        if (!live.size && !Object.keys(imported).length) return 0;
+        const { data: rows, error: readErr } = await db.from('investments').select('id, asset_type, asset_name, amount, investment_date').eq('user_id', user.id);
+        if (readErr) throw readErr;
+        const used = new Set();
+        const findRow = (type, names, k) => rows.find(r => !used.has(r.id) && r.asset_type === type && names.includes(r.asset_name) && key(r.investment_date, r.amount) === k && String(r.investment_date) >= IP_SINCE);
+        const inserts = [], renames = [], removes = [];
+        // 1) เคยบันทึกแล้ว แต่ถูกยกเลิก/ถอนคืน/เปลี่ยนจำนวนใน InvestPui → ลบรายการเดิม (ถ้ายังอยู่)
+        for (const [id, rec] of Object.entries(imported)) {
+            const l = live.get(id);
+            if (l && l.k === rec.k) { const r = findRow(rec.t, [rec.n], rec.k); if (r) used.add(r.id); continue; }
+            if (!map[rec.p]) continue; // เลิกจับคู่พอร์ตนี้แล้ว → ไม่แตะ
+            const r = findRow(rec.t, [rec.n], rec.k);
+            if (r) { removes.push(r.id); used.add(r.id); }
+            delete imported[id];
+        }
+        // 2) รายการเติมใหม่ → บันทึกครั้งเดียว
+        for (const [id, l] of live) {
+            if (imported[id]) continue;
+            const r = findRow(l.t, [l.n, l.legacy], l.k);
+            if (r) { used.add(r.id); if (r.asset_name !== l.n) renames.push({ id: r.id, to: l.n }); }
+            else if (!boot) inserts.push({ user_id: user.id, asset_type: l.t, asset_name: l.n, amount: l.amt, current_value: l.amt, investment_date: l.date, funded_from_cash: false });
+            imported[id] = { p: l.p, t: l.t, n: l.n, k: l.k };
         }
         for (const id of removes) { const { error } = await db.from('investments').delete().eq('id', id); if (error) throw error; }
         for (const r of renames) { const { error } = await db.from('investments').update({ asset_name: r.to }).eq('id', r.id); if (error) throw error; }
         if (inserts.length) { const { error } = await db.from('investments').insert(inserts); if (error) throw error; }
-        const changed = inserts.length + renames.length + removes.length;
-        if (changed) await fetchAllInvestments();
+        const { error: metaErr } = await db.auth.updateUser({ data: { ipImported: imported } });
+        if (metaErr) throw metaErr;
+        if (inserts.length + renames.length + removes.length) await fetchAllInvestments();
         return inserts.length + removes.length;
     };
     let ipBusy = null;
