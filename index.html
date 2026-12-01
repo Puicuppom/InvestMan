@@ -686,7 +686,7 @@
                 <label for="ip-url">ที่อยู่เว็บ InvestPui</label>
                 <input type="url" id="ip-url" placeholder="https://stock-invest-eight.vercel.app">
             </div>
-            <p class="form-info" style="margin-bottom:10px">เลือกว่าแต่ละพอร์ตจะอัปเดตมูลค่าปัจจุบันของประเภทไหน (เงินลงทุนยังบันทึกเองเหมือนเดิม)</p>
+            <p class="form-info" style="margin-bottom:10px">เลือกว่าแต่ละพอร์ตจะอัปเดตมูลค่าปัจจุบันของประเภทไหน · เงินที่กด "เติม" ใน InvestPui จะถูกบันทึกเป็นเงินลงทุนของประเภทนั้นให้อัตโนมัติ</p>
             <div class="ip-map" id="ip-map"><p class="form-info">กำลังโหลดรายชื่อพอร์ต…</p></div>
             <div class="form-group" style="display:flex;gap:8px;align-items:center">
                 <input type="checkbox" id="ip-include-cash" style="width:auto">
@@ -1466,6 +1466,33 @@
         const pick = (name) => types.includes(name) ? name : '';
         return Object.fromEntries((summary.portfolios || []).map(p => [p.id, p.cur === 'THB' ? pick('กองทุนรวม') : pick('หุ้นต่างประเทศ')]));
     };
+    /* เงินที่เติมใน InvestPui (บาท) → บันทึกเป็นรายการลงทุนอัตโนมัติ
+     * ชื่อ "InvestPui · ชื่อพอร์ต" ประเภทตามที่จับคู่ไว้ · กันซ้ำด้วย (วันที่ + จำนวน) นับจำนวนครั้ง จึงไม่ซ้ำแม้ซิงค์หลายเครื่อง */
+    const ipImportDeposits = async (summary, map) => {
+        const { data: { user } } = await db.auth.getUser();
+        if (!user) return 0;
+        const bangkokDate = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+        const rows = [];
+        for (const p of summary.portfolios || []) {
+            const type = map[p.id];
+            if (!type || !(p.deposits || []).length) continue;
+            const name = `InvestPui · ${p.name}`;
+            const key = (date, amt) => `${date}|${Math.round(Number(amt) * 100)}`;
+            const have = {};
+            for (const inv of allInvestments) if (inv.asset_type === type && inv.asset_name === name) { const k = key(inv.investment_date, inv.amount); have[k] = (have[k] || 0) + 1; }
+            for (const d of p.deposits) {
+                if (!(d.thb > 0)) continue;
+                const date = bangkokDate(d.at), k = key(date, d.thb);
+                if (have[k] > 0) { have[k]--; continue; }
+                rows.push({ user_id: user.id, asset_type: type, asset_name: name, amount: Math.round(d.thb * 100) / 100, current_value: Math.round(d.thb * 100) / 100, investment_date: date, funded_from_cash: false });
+            }
+        }
+        if (!rows.length) return 0;
+        const { error } = await db.from('investments').insert(rows);
+        if (error) throw error;
+        await fetchAllInvestments();
+        return rows.length;
+    };
     const ipSync = async (manual = false) => {
         const cfg = ipLoad();
         if (!manual && cfg.disabled) return;
@@ -1476,11 +1503,14 @@
             const summary = await ipFetchSummary(cfg.url);
             ipLastSummary = summary;
             const map = cfg.map || ipDefaultMap(summary);
+            const imported = await ipImportDeposits(summary, map);
             const totals = {};
             for (const p of summary.portfolios || []) {
                 const type = map[p.id];
                 if (!type || p.investedThb == null) continue;
-                totals[type] = (totals[type] || 0) + p.investedThb + (cfg.includeCash ? (p.cashThb || 0) : 0);
+                // พอร์ตที่มีการเติมเงิน: เงินที่ยังไม่ได้ซื้อหุ้น (เงินสด) ก็เป็นส่วนของเงินลงทุนนี้ → นับมูลค่าด้วย
+                const withCash = cfg.includeCash || (p.deposits || []).length > 0;
+                totals[type] = (totals[type] || 0) + p.investedThb + (withCash ? (p.cashThb || 0) : 0);
             }
             const missing = (summary.portfolios || []).filter(p => map[p.id]).flatMap(p => p.missing || []);
             const changed = [], skipped = [];
@@ -1490,9 +1520,9 @@
                 const err = await applyTypeTotal(type, total);
                 if (err) skipped.push(`${type}: ${err.message}`); else changed.push(`${type} ฿${formatMoney(total)}`);
             }
-            const next = { ...cfg, map, lastSync: Date.now(), lastTotals: totals, lastChanged: changed.length, lastText: changed.length ? changed.join(' · ') : 'มูลค่าตรงกับพอร์ตแล้ว' };
+            const next = { ...cfg, map, lastSync: Date.now(), lastTotals: totals, lastChanged: changed.length, lastText: [imported ? `บันทึกเงินลงทุนเพิ่ม ${imported} รายการ` : '', changed.length ? changed.join(' · ') : 'มูลค่าตรงกับพอร์ตแล้ว'].filter(Boolean).join(' · ') };
             ipSave(next);
-            if (changed.length) await fetchAllInvestments();
+            if (changed.length || imported) await fetchAllInvestments();
             ipShowLast(next, skipped.concat(missing.length ? [`ไม่พบราคา: ${missing.join(', ')}`] : []));
         } catch (e) {
             document.getElementById('ip-sync-btn')?.classList.remove('spin');
