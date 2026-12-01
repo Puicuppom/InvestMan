@@ -483,7 +483,7 @@
             #summary-table tr.summary-row, #yearly-summary-table tr {
                 display: grid !important; grid-template-columns: 1fr auto; column-gap: 10px;
                 background: #fff; border: 0 !important; border-radius: 16px; margin-bottom: 10px;
-                box-shadow: inset 0 4px 0 var(--accent, var(--primary-color)), 0 1px 3px rgba(16, 24, 40, .08), 0 4px 14px rgba(15, 122, 67, .06); overflow: hidden;
+                box-shadow: 0 1px 3px rgba(16, 24, 40, .08), 0 4px 14px rgba(15, 122, 67, .06); overflow: hidden;
             }
             /* แถบสีด้านบนตามกำไร/ขาดทุน */
             #summary-table tr.summary-row:has(td:nth-child(4).negative), #yearly-summary-table tr:has(td:nth-child(5).negative) { --accent: #e5484d; }
@@ -505,7 +505,8 @@
             }
             #yearly-summary-table td:nth-child(1) { justify-content: flex-start; gap: 6px; }
             #yearly-summary-table td:nth-child(1)::before { content: "ปี"; font-size: .85rem; }
-            #summary-table tr.summary-row td:nth-child(1) .btn-mobile-only { background: #ecf8f1 !important; color: var(--primary-color) !important; border: 0; border-radius: 999px; padding: 4px 12px !important; font-size: .75rem !important; }
+            #summary-table tr.summary-row td:nth-child(1) .btn-mobile-only { display: none !important; }
+            #summary-table tr.summary-row td:nth-child(1) .btn-mobile-only-unused { background: #ecf8f1 !important; color: var(--primary-color) !important; border: 0; border-radius: 999px; padding: 4px 12px !important; font-size: .75rem !important; }
             /* มูลค่าปัจจุบัน: ช่องเด่น */
             #summary-table tr.summary-row td:nth-child(3), #yearly-summary-table td:nth-child(4) { grid-area: val; background: #0f7a43 !important; color: #fff !important; font-size: 1.05rem; }
             #summary-table tr.summary-row td:nth-child(3)::before, #yearly-summary-table td:nth-child(4)::before { color: rgba(255,255,255,.8) !important; }
