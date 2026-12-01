@@ -479,20 +479,56 @@
             .form-group { margin-bottom: 12px; }
             .form-group label { margin-bottom: 4px; font-size: .88rem; }
             .form-group input, .form-group select { padding: 10px 12px; }
-            /* การ์ดตาราง (สรุปตามประเภท + รายปี): หัวเขียว + ตัวเลข 2 คอลัมน์ */
-            #summary-table tr.summary-row, #yearly-summary-table tr { display: grid !important; grid-template-columns: 1fr 1fr; border-radius: 14px; margin-bottom: 10px; }
-            #summary-table tr.summary-row td:first-child { grid-column: 1 / -1; font-size: 1rem; padding: 10px 14px; }
-            #summary-table tr.summary-row td:not(:first-child), #yearly-summary-table td:not(:first-child) {
-                display: flex !important; flex-direction: column; align-items: flex-start; justify-content: flex-start;
-                text-align: left !important; padding: 8px 14px; border-bottom: 1px solid #f0f0f0; font-size: 1rem;
+            /* การ์ดสรุป/รายปี: ตัวเลขหลักใหญ่ + ป้าย % · รายละเอียดเป็นบรรทัดเล็ก (ไม่ใช่ตาราง) */
+            #summary-table tr.summary-row, #yearly-summary-table tr {
+                display: grid !important; grid-template-columns: 1fr auto; column-gap: 10px;
+                background: #fff; border: 0 !important; border-radius: 16px; margin-bottom: 10px;
+                box-shadow: inset 0 4px 0 var(--accent, var(--primary-color)), 0 1px 3px rgba(16, 24, 40, .08), 0 4px 14px rgba(15, 122, 67, .06); overflow: hidden;
             }
-            #summary-table tr.summary-row td:not(:first-child)::before, #yearly-summary-table td:not(:first-child)::before { font-size: .72rem; font-weight: 400; color: #6c757d; margin: 0 0 1px; }
-            #summary-table tr.summary-row td:nth-child(odd):not(:first-child), #yearly-summary-table td:nth-child(odd):not(:first-child) { border-left: 1px solid #f0f0f0; }
+            /* แถบสีด้านบนตามกำไร/ขาดทุน */
+            #summary-table tr.summary-row:has(td:nth-child(5).negative), #yearly-summary-table tr:has(td:nth-child(7).negative) { --accent: #e5484d; }
+            #summary-table tr.summary-row:has(td:nth-child(5).positive), #yearly-summary-table tr:has(td:nth-child(7).positive) { --accent: #2fb36b; }
+            #summary-table tr.summary-row { grid-template-areas: "head head" "val pct" "cost pl"; padding-bottom: 12px; }
+            #yearly-summary-table tr { grid-template-areas: "head act" "val pct" "new tot" "cum yr"; padding-bottom: 12px; }
+            #summary-table tr.summary-row td, #yearly-summary-table td {
+                display: flex !important; align-items: baseline; justify-content: flex-start; gap: 6px;
+                padding: 0 16px !important; border: 0 !important; background: none; text-align: left !important; font-size: .85rem; color: #495057;
+            }
+            #summary-table tr.summary-row td::before, #yearly-summary-table td::before { font-size: .78rem; font-weight: 400; color: #8a939b; margin: 0; }
+            /* หัวการ์ด: ชื่อ + ปุ่ม (พื้นขาว แถบสีบาง ๆ ด้านบน) */
+            #summary-table tr.summary-row td:nth-child(1), #yearly-summary-table td:nth-child(1) {
+                grid-area: head; align-items: center; justify-content: space-between; padding: 12px 16px 2px !important;
+                background: none !important; color: var(--text-color-dark) !important; font-size: 1rem !important; font-weight: 700 !important;
+            }
+            #yearly-summary-table td:nth-child(1) { justify-content: flex-start; }
+            #yearly-summary-table td:nth-child(1)::before { content: "ปี"; color: #8a939b; font-weight: 500; font-size: .85rem; }
+            #summary-table tr.summary-row td:nth-child(1) .btn-mobile-only { background: #ecf8f1 !important; color: var(--primary-color) !important; border: 0; border-radius: 999px; padding: 4px 12px !important; font-size: .75rem !important; }
+            /* ตัวเลขหลัก */
+            #summary-table tr.summary-row td:nth-child(3), #yearly-summary-table td:nth-child(4) { grid-area: val; font-size: 1.45rem !important; font-weight: 700; color: var(--text-color-dark) !important; padding-top: 4px !important; letter-spacing: -.01em; }
+            #summary-table tr.summary-row td:nth-child(3)::before, #yearly-summary-table td:nth-child(4)::before { content: "฿"; font-size: 1rem; font-weight: 600; color: var(--text-color-dark); margin-right: -4px; }
+            /* ป้าย % */
+            #summary-table tr.summary-row td:nth-child(5), #yearly-summary-table td:nth-child(7) { grid-area: pct; align-self: center; justify-self: end; margin-right: 16px; padding: 4px 10px !important; border-radius: 999px; font-size: .85rem !important; font-weight: 700; }
+            #summary-table tr.summary-row td:nth-child(5)::before, #yearly-summary-table td:nth-child(7)::before { display: none; }
+            #summary-table tr.summary-row td:nth-child(5).positive, #yearly-summary-table td:nth-child(7).positive { background: #e7f6ec; }
+            #summary-table tr.summary-row td:nth-child(5).negative, #yearly-summary-table td:nth-child(7).negative { background: #fdecee; }
+            /* บรรทัดรายละเอียด */
+            #summary-table tr.summary-row td:nth-child(2) { grid-area: cost; }
+            #summary-table tr.summary-row td:nth-child(4) { grid-area: pl; justify-self: end; }
+            #summary-table tr.summary-row td:nth-child(2)::before { content: "ลงทุน"; }
+            #summary-table tr.summary-row td:nth-child(4)::before { content: "กำไร/ขาดทุน"; }
             #summary-table tr.summary-row td.desktop-only-cell { display: none !important; }
-            #yearly-summary-table td:first-child { grid-column: 1 / -1; display: flex !important; justify-content: flex-start; gap: 6px; background: var(--primary-color); color: #fff; font-weight: 700 !important; font-size: 1rem; padding: 10px 14px; }
-            #yearly-summary-table td:first-child::before { color: rgba(255,255,255,.8); font-weight: 500; margin: 0; }
-            #yearly-summary-table td:last-child { grid-column: 1 / -1; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; border-bottom: 0; }
-            #yearly-summary-table td:last-child::before { font-size: .8rem; }
+            #yearly-summary-table td:nth-child(2) { grid-area: new; }
+            #yearly-summary-table td:nth-child(3) { grid-area: tot; justify-self: end; }
+            #yearly-summary-table td:nth-child(5) { grid-area: cum; padding-top: 4px !important; }
+            #yearly-summary-table td:nth-child(6) { grid-area: yr; justify-self: end; padding-top: 4px !important; }
+            #yearly-summary-table td:nth-child(2)::before { content: "ลงทุนใหม่"; }
+            #yearly-summary-table td:nth-child(3)::before { content: "สะสม"; }
+            #yearly-summary-table td:nth-child(5)::before { content: "กำไรสะสม"; }
+            #yearly-summary-table td:nth-child(6)::before { content: "ปีนี้"; }
+            #yearly-summary-table td:nth-child(8) { grid-area: act; align-items: center; justify-content: flex-end; padding: 12px 16px 2px !important; }
+            #yearly-summary-table td:nth-child(8)::before { display: none; }
+            #yearly-summary-table td:nth-child(8) button { padding: 4px 12px; font-size: .75rem; border-radius: 999px; background: #ecf8f1; color: var(--primary-color); border: 0; }
+            #yearly-summary-table td[colspan] { grid-column: 1 / -1; }
             #summary-table .details-row:not(.hidden) { display: block !important; margin-top: -10px !important; }
             #summary-table .details-row.hidden { display: none !important; }
             .filter-container { padding: 8px 10px !important; margin-bottom: 12px !important; gap: 8px !important; }
