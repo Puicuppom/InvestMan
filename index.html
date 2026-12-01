@@ -232,6 +232,22 @@
             display: flex;
             gap: 8px;
         }
+        /* รายการย่อยแบบกระชับ (ทุกขนาดจอ) */
+        #summary-table .investment-item.inv-compact { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 9px 4px !important; }
+        .inv-compact .inv-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+        .inv-compact .inv-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .inv-compact .inv-l b { font-weight: 600; font-size: .95rem; color: var(--text-color-dark); }
+        .inv-compact .inv-l small { font-size: .78rem; color: #8a939b; font-weight: 400; }
+        .inv-compact .inv-cost { font-size: .8rem; color: #6c757d; }
+        .inv-compact .inv-r { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+        .inv-compact .inv-val { font-size: .92rem; font-weight: 700; white-space: nowrap; }
+        .inv-compact .inv-val small { font-size: .75rem; font-weight: 500; }
+        .inv-compact .investment-item-buttons { gap: 6px; }
+        .inv-btn { width: auto; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.5; cursor: pointer; border: 1px solid transparent; }
+        .inv-btn.sell { background: #fff4e5; color: #c2410c; border-color: #fdba74; }
+        .inv-btn.edit { background: #f1f3f5; color: #495057; border-color: #ced4da; }
+        .inv-btn.del { background: #fff; color: #dc3545; border-color: #f1aeb5; }
+        .inv-btn:active { transform: scale(.96); }
 
 
         .modal-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; display: flex; justify-content: center; align-items: center; padding: 15px; overflow-y: auto; }
@@ -1777,20 +1793,18 @@
                     const formattedDate = new Date(t.investment_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' });
                     const soldHint = remCost < Number(t.amount) - 0.00001 ? ` · เหลือต้นทุน ฿${formatMoney(remCost)}` : '';
                     const escapedName = t.asset_name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    tableHTML += `<div class="investment-item">
-                        <div style="flex-direction: column; gap: 4px; text-align: left; word-break: break-all;">
-                            <span style="font-weight: 500;">${escapeHtml(t.asset_name)}</span>
-                            <span style="font-size: 0.85rem; color: #666;">ลงทุน: ฿${formatMoney(t.amount)} (${formattedDate})${soldHint}</span>
+                    // แถวเดียว 2 บรรทัด: ชื่อ · วันที่ | มูลค่า  /  ลงทุน | ปุ่ม (ขาย ส้ม · แก้ไข เทา · ลบ แดง)
+                    tableHTML += `<div class="investment-item inv-compact">
+                        <div class="inv-l">
+                            <span class="inv-name"><b>${escapeHtml(t.asset_name)}</b> <small>${formattedDate}</small></span>
+                            <span class="inv-cost">ลงทุน ฿${formatMoney(t.amount)}${soldHint}</span>
                         </div>
-                        <div class="investment-item-actions">
-                            <span class="${itemClass}" style="font-weight: 600; font-size: 0.9rem; text-align: right;">
-                                ฿${formatMoney(remValue)}
-                                <span style="font-size: 0.8rem; font-weight: 500;">(${itemProfitLoss >= 0 ? '+' : ''}${formatMoney(itemProfitLoss)})</span>
-                            </span>
+                        <div class="inv-r">
+                            <span class="${itemClass} inv-val">฿${formatMoney(remValue)} <small>(${itemProfitLoss >= 0 ? '+' : ''}${formatMoney(itemProfitLoss)})</small></span>
                             <div class="investment-item-buttons">
-                                ${isCashInvestment(t) ? '' : `<button class="btn-small-secondary" onclick="event.stopPropagation(); openSellModalForHolding('${escapedType}', '${escapedName}')">ขาย</button>`}
-                                <button class="btn-small-secondary" onclick="event.stopPropagation(); openEditModal(${t.id})">แก้ไข</button>
-                                <button class="btn-small-danger" onclick="event.stopPropagation(); removeInvestment(${t.id})">ลบ</button>
+                                ${isCashInvestment(t) ? '' : `<button class="inv-btn sell" onclick="event.stopPropagation(); openSellModalForHolding('${escapedType}', '${escapedName}')">ขาย</button>`}
+                                <button class="inv-btn edit" onclick="event.stopPropagation(); openEditModal(${t.id})">แก้ไข</button>
+                                <button class="inv-btn del" onclick="event.stopPropagation(); removeInvestment(${t.id})" aria-label="ลบ">ลบ</button>
                             </div>
                         </div>
                     </div>`;
