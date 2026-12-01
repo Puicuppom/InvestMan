@@ -421,6 +421,15 @@
                 margin-top: -1rem; margin-bottom: 1rem; border-top: none;
                 border-top-left-radius: 0; border-top-right-radius: 0;
             }
+            /* รายการย่อย: พื้นอ่อน ตัวอักษรเข้ม (เดิมโดนสไตล์หัวการ์ดสีเขียวทับ อ่านไม่ออก) */
+            #summary-table .details-row td.details-content {
+                display: flex; flex-direction: column; align-items: stretch;
+                background-color: #f8fcfa; color: var(--text-color-dark, #212529);
+                font-size: 1rem; font-weight: normal; padding: 4px 12px;
+            }
+            #summary-table .details-content .investment-item { padding: 12px 4px; gap: 8px; }
+            #summary-table .details-content .investment-item > div:first-child { display: flex; }
+            .investment-item-actions { flex-wrap: wrap; row-gap: 8px; }
         }
     </style>
 </head>
