@@ -765,6 +765,18 @@
             /* ตัวเลขหลัง "เงินต้นสะสม" กับ "ลงทุนเพิ่มปีนี้" เริ่มแนวเดียวกัน */
             #yearly-summary-table td:nth-child(2)::before, #yearly-summary-table td:nth-child(3)::before { display: inline-block !important; width: 6.1em; margin-right: 2px !important; }
         }
+
+        @media (max-width: 768px) {
+            /* พอร์ตรวมทั้งหมด: การ์ดเด่น ตัวเลขใหญ่ */
+            .dashboard { grid-template-areas: "title title" "val val" "cost pl" !important; row-gap: 6px !important; padding: 16px 18px !important;
+                background: linear-gradient(135deg, #f1fbf5 0%, #ffffff 70%) !important; border-color: #cfe9da !important; }
+            .dashboard::before { font-size: .85rem !important; font-weight: 600 !important; color: #5f6b73 !important; }
+            .dashboard .card:nth-child(2) { justify-self: start !important; }
+            .dashboard .card:nth-child(2) .amount { font-size: 2rem !important; font-weight: 800; line-height: 1.15; }
+            .dashboard .card:nth-child(1) h3::after, .dashboard .card:nth-child(1) .amount { font-size: .9rem !important; }
+            .dashboard .card:nth-child(3) .amount { font-size: .9rem !important; }
+            .dashboard .card:nth-child(3) .sub-amount { font-size: .85rem !important; min-width: 70px; }
+        }
 </style>
 </head>
 <body>
