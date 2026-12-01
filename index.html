@@ -671,6 +671,23 @@
             #yearly-summary-table td:nth-child(7) { display: block !important; }
             #yearly-summary-table td[colspan] { grid-column: 1 / -1; }
         }
+
+        /* ═══ มือถือ: คำน้อยลง · % กำไรสะสม ═══ */
+        @media (max-width: 768px) {
+            .dashboard .card:nth-child(1) h3::after { content: "ทุน" !important; }
+            #summary-table tr.summary-row td:nth-child(2)::before { content: "ทุน" !important; }
+            #yearly-summary-table td:nth-child(1)::before { content: "" !important; margin: 0 !important; }
+            #yearly-summary-table td:nth-child(3)::before { content: "ทุน" !important; }
+            #yearly-summary-table td:nth-child(5)::before { display: none !important; }
+            #yearly-summary-table td:nth-child(5) { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px; white-space: nowrap; }
+            #yearly-summary-table td:nth-child(5) .cum-pct { padding: 1px 8px; border-radius: 6px; font-weight: 700; font-size: .8rem; }
+            #yearly-summary-table td:nth-child(5).positive .cum-pct { background: #e7f6ec; }
+            #yearly-summary-table td:nth-child(5).negative .cum-pct { background: #fdecee; }
+            #yearly-summary-table td:nth-child(2)::before { content: "เพิ่ม" !important; }
+            #yearly-summary-table td:nth-child(6)::before { content: "ปีนี้" !important; }
+            #yearly-summary-table td:nth-child(2), #yearly-summary-table td:nth-child(6), #yearly-summary-table td:nth-child(7) { font-size: .75rem !important; opacity: .9; }
+            #yearly-summary-table td:nth-child(7) { padding: 0 6px !important; }
+        }
 </style>
 </head>
 <body>
@@ -2092,12 +2109,12 @@
                 <td data-label="มูลค่าพอร์ตสิ้นปี" style="${data.isLocked ? 'font-weight:bold; color:var(--primary-color);' : ''}">
                     ${formatAbbreviatedMoney(data.portfolioValue)} ${data.isLocked ? '🔒' : ''}
                 </td>
-                <td data-label="กำไร/ขาดทุนสะสม" class="${data.totalGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.totalGainLoss)}</td>
+                <td data-label="กำไร/ขาดทุนสะสม" class="${data.totalGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.totalGainLoss)} <span class="cum-pct">(${data.totalInvestment > 0 ? (data.totalGainLoss / data.totalInvestment * 100).toFixed(2) : '0.00'}%)</span></td>
                 <td data-label="กำไร/ขาดทุนปีนี้" class="${data.annualGainLoss >= 0 ? 'positive' : 'negative'}">${formatAbbreviatedMoney(data.annualGainLoss)}</td>
                 <td data-label="% ผลตอบแทน" class="${data.annualReturnPercent >= 0 ? 'positive' : 'negative'}">${data.annualReturnPercent.toFixed(2)}%</td>
                 <td data-label="จัดการ">
                     <button class="btn-small btn-secondary" onclick="saveSnapshot(${year}, ${data.totalInvestment})">
-                        ${data.isLocked ? 'แก้ไขค่า' : 'บันทึกค่าสิ้นปี'}
+                        ${data.isLocked ? 'แก้ไข' : 'บันทึกสิ้นปี'}
                     </button>
                 </td>
             </tr>`;
