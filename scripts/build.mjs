@@ -17,7 +17,7 @@ const out = join(root, "index.html");
 
 if (process.argv.includes("--check")) {
   const cur = existsSync(out) ? readFileSync(out, "utf8") : "";
-  if (cur !== html) { console.error("index.html ไม่ตรงกับ src/ — แก้ที่ src/ แล้วรัน npm run build"); process.exit(1); }
+  if (cur !== html) { console.error("index.html ไม่ตรงกับ src/ — แก้ที่ src/ แล้วรัน npm run bundle"); process.exit(1); }
   console.log("index.html ตรงกับ src/");
 } else {
   writeFileSync(out, html);
