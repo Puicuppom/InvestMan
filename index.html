@@ -1906,7 +1906,9 @@
     let ipLastSummary = null;
     const ipStatus = (html) => { const el = document.getElementById('ip-status'); if (el) el.innerHTML = html; };
     const ipFetchSummary = async (url) => {
-        const res = await fetch(`${(url || IP_DEFAULT_URL).replace(/\/+$/, '')}/api/portfolio-summary`, { cache: 'no-store' });
+        // InvestPui ตรวจสิทธิ์ด้วยโทเคนล็อกอิน (บัญชี Supabase เดียวกัน) → ส่งไปกับคำขอ
+        const token = (await db.auth.getSession()).data.session?.access_token;
+        const res = await fetch(`${(url || IP_DEFAULT_URL).replace(/\/+$/, '')}/api/portfolio-summary`, { cache: 'no-store', headers: token ? { Authorization: `Bearer ${token}` } : {} });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
         return json;
