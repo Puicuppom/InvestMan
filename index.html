@@ -15,8 +15,7 @@
     <link rel="apple-touch-icon" href="icon-180.png?v=2">
     <!-- =================================== -->
     
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 
     <style>
         /* ลงทุนแมน · ตัวแปรสี · ปุ่ม · แถบเชื่อม InvestPui */
@@ -2199,8 +2198,8 @@
             const data = summaryData[type];
             const profitLoss = data.currentValue - data.investment;
             const percent = data.investment > 0 ? (profitLoss / data.investment) * 100 : 0;
-            const typeId = type.replace(/\s/g, '-');
-            const escapedType = type.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const typeId = escapeHtml(type.replace(/\s/g, '-'));
+            const escapedType = escapeHtml(type.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
             tableHTML += `<tr class="summary-row" onclick="toggleDetails('${escapedType}')">
                 <td data-label="ประเภท"><span class="type-ico" aria-hidden="true">${escapeHtml(Array.from(type)[0] || '•')}</span><span class="type-name">${escapeHtml(type)}</span> <button class="btn-small btn-mobile-only" onclick="event.stopPropagation(); openUpdateValueModal('${escapedType}')">อัปเดต</button></td>
                 <td data-label="เงินลงทุน">${formatAbbreviatedMoney(data.investment)}</td>
@@ -2220,7 +2219,7 @@
                     const itemClass = itemProfitLoss >= 0 ? 'positive' : 'negative';
                     const formattedDate = new Date(t.investment_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' });
                     const soldHint = remCost < Number(t.amount) - 0.00001 ? ` · เหลือต้นทุน ฿${formatMoney(remCost)}` : '';
-                    const escapedName = t.asset_name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const escapedName = escapeHtml(t.asset_name.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
                     // แถวเดียว 2 บรรทัด: ชื่อ · วันที่ | มูลค่า  /  ลงทุน | ปุ่ม (ขาย ส้ม · แก้ไข เทา · ลบ แดง)
                     tableHTML += `<div class="investment-item inv-compact">
                         <div class="inv-l">

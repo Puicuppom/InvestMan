@@ -3,8 +3,7 @@ export {};
 declare global {
   /** supabase-js จาก CDN */
   const supabase: { createClient(url: string, key: string): any };
-  /** SheetJS (xlsx) จาก CDN */
-  const XLSX: any;
+  // (เลิกใช้ xlsx แล้ว)
   interface Window {
     [k: string]: any;
   }
