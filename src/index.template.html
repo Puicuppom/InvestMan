@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงทุนแมน - วางแผนการเงินและคำนวณเกษียณ</title>
+    
+    <!-- === ส่วนที่เพิ่มสำหรับปักหมุด (PWA) === -->
+    <link rel="manifest" href="manifest.json?v=3">
+    <meta name="theme-color" content="#0F7A43">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="logo.svg?v=2">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+    <link rel="apple-touch-icon" href="icon-180.png?v=2">
+    <!-- =================================== -->
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+<!-- @include css -->
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- AUTH CONTAINER -->
+        <div id="auth-container">
+            <div class="auth-brand"><img src="logo.svg" alt="ลงทุนแมน" width="148" height="148"></div>
+            <div class="section">
+                <h2 class="section-title">เข้าสู่ระบบ</h2>
+                <form id="login-form">
+                    <div class="form-group"><label for="login-email">อีเมล</label><input type="email" id="login-email" required></div>
+                    <div class="form-group"><label for="login-password">รหัสผ่าน</label><input type="password" id="login-password" required></div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">เข้าสู่ระบบ</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MAIN APP CONTAINER -->
+        <div id="app-container" class="hidden">
+            <header>
+                <div class="brand-logo"><img src="logo.svg" alt="ลงทุนแมน" width="122" height="122"></div>
+                <h1>ลงทุนแมน</h1>
+                <p id="user-email-display"></p>
+                <button id="logout-btn" class="btn-danger">ออกจากระบบ</button>
+            </header>
+            
+            <div class="dashboard">
+                <div class="card"><h3>เงินลงทุนรวม</h3><p class="amount" id="total-investment">฿0.00</p></div>
+                <div class="card"><h3>มูลค่าปัจจุบันรวม</h3><p class="amount" id="current-value">฿0.00</p></div>
+                <div class="card"><h3>กำไร/ขาดทุน</h3><p class="amount" id="profit-loss">฿0.00</p></div>
+            </div>
+
+            <div class="ip-bar" id="ip-bar">
+                <span class="ip-logo" aria-hidden="true">🔗</span>
+                <div class="ip-main" id="ip-status"><span class="ip-line"><b>InvestPui</b> ยังไม่ได้อัปเดต</span></div>
+                <div class="ip-actions">
+                    <button type="button" class="ip-icon" id="ip-sync-btn" title="อัปเดตจากพอร์ต" aria-label="อัปเดตจากพอร์ต"><span>↻</span></button>
+                    <button type="button" class="ip-icon" id="ip-settings-btn" title="ตั้งค่าการเชื่อม" aria-label="ตั้งค่าการเชื่อม"><span>⚙</span></button>
+                </div>
+            </div>
+
+            <div class="view-toggle">
+                <button class="view-toggle-btn active" onclick="setView('summary')" title="สรุปตามประเภท">📊 สรุป</button>
+                <button class="view-toggle-btn" onclick="setView('analysis')" title="วิเคราะห์รายปี">📈 รายปี</button>
+                <button class="view-toggle-btn" onclick="setView('retirement')" title="คำนวณเกษียณ">🏖️ เกษียณ</button>
+            </div>
+
+            <div id="summary-view">
+                 <div class="section">
+                    <h2 class="section-title">สรุปตามประเภทสินทรัพย์</h2>
+                    <div class="filter-container">
+                        <div class="filter-group">
+                            <label for="filter-month">เลือกเดือน</label>
+                            <select id="filter-month"></select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filter-year">เลือกปี (พ.ศ.)</label>
+                            <select id="filter-year"></select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="summary-table"></table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="analysis-view" class="hidden">
+                <div class="section">
+                    <h2 class="section-title">สรุปผลการดำเนินงานรายปี</h2>
+                    <div class="table-container">
+                        <table id="yearly-summary-table"></table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="retirement-view" class="hidden">
+                <div class="section">
+                    <h1>คำนวณเงินเกษียณ</h1>
+                    <form id="retirement-form">
+                        <div class="form-group">
+                            <label for="initialInvestment">เงินตั้งต้น (บาท)</label>
+                            <input type="text" id="initialInvestment" class="format-number" inputmode="numeric" placeholder="ข้อมูลจากพอร์ตปัจจุบัน" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="monthlyInvestment">ลงทุนต่อเดือน (บาท)</label>
+                            <input type="text" id="monthlyInvestment" class="format-number" inputmode="numeric" placeholder="เช่น 5,000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="annualReturn">ผลตอบแทนต่อปี (%)</label>
+                            <input type="number" id="annualReturn" placeholder="เช่น 8" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="birthDate">วัน/เดือน/ปีเกิด</label>
+                            <input type="date" id="birthDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="retirementAge">อายุเกษียณ (ปี)</label>
+                            <input type="number" id="retirementAge" placeholder="เช่น 60" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lifeExpectancy">อายุขัยที่คาด (ปี)</label>
+                            <input type="number" id="lifeExpectancy" placeholder="เช่น 85" required>
+                        </div>
+                        <div class="button-group">
+                            <button type="button" id="resetButton" class="btn-light">ล้างข้อมูล</button>
+                            <button type="submit" class="btn-primary">คำนวณ</button>
+                        </div>
+                        <p id="error-message" class="error"></p>
+                    </form>
+                    <div id="results" class="results hidden">
+                        <div class="ret-heros">
+                            <div class="ret-hero">
+                                <div class="rh-label">เงินตอนเกษียณ · อายุ <span id="ageAtRetirement"></span> ปี</div>
+                                <div class="rh-big" id="retirementTotal"></div>
+                                <div class="rh-sub">ลงทุนอีก <span id="yearsToInvest"></span></div>
+                            </div>
+                            <div class="ret-hero alt">
+                                <div class="rh-label">ใช้ได้ต่อเดือน · ถึงอายุ <span id="ageAtEnd"></span> ปี</div>
+                                <div class="rh-big" id="monthlyWithdrawal"></div>
+                                <div class="rh-sub">ใช้ต่อได้อีก <span id="yearsInRetirement"></span> ปี หลังเกษียณ</div>
+                            </div>
+                        </div>
+                        <div class="yearly-projection">
+                            <h3 id="retirement-yearly-title">ยอดรายปี</h3>
+                            <p>หน่วย: บาท · สีฟ้า = ปีเกษียณ</p>
+                            <p id="retirement-transition-note"></p>
+                            <details>
+                                <summary>วิธีคำนวณ / หน่วย</summary>
+                                <p id="retirement-yearly-note"></p>
+                                <p>แสดงยอดเต็มบาท ไม่แสดงทศนิยม คำนวณด้วยยอดจริงก่อนปัดเศษ</p>
+                                <p>คงเหลือ = ต้นงวด + ลงทุน + ผลตอบแทน − ถอน คิดผลตอบแทนรายเดือนในอัตราเดิม ลงทุน/ถอนปลายเดือน เริ่มถอนเดือนเกิดที่เกษียณ แถวสุดท้ายเป็นยอดสิ้นแผนก่อนเดือนเกิดที่ครบอายุสิ้นสุด</p>
+                            </details>
+                            <div class="table-container" tabindex="0" role="region" aria-labelledby="retirement-yearly-title">
+                                <table id="retirement-yearly-table" aria-labelledby="retirement-yearly-title"></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" id="add-investment-section">
+                <h2 class="section-title">เพิ่มรายการลงทุน</h2>
+                <form id="investment-form">
+                    <div class="form-group">
+                        <div class="asset-type-header">
+                            <label for="asset_type">ประเภทสินทรัพย์</label>
+                            <div class="asset-type-header-actions">
+                                <button type="button" id="open-sell-modal-btn" class="btn-small btn-secondary">ขาย (FIFO)</button>
+                                <button type="button" id="open-spend-cash-btn" class="btn-small btn-secondary">ใช้/ถอนเงินสด</button>
+                                <button type="button" id="manage-asset-types-btn" class="btn-small btn-secondary">จัดการประเภท</button>
+                            </div>
+                        </div>
+                        <select id="asset_type" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="asset_name">ชื่อสินทรัพย์ (เช่น PTT, B-INNOTECH)</label>
+                        <input type="text" id="asset_name" list="asset-names-list" required>
+                        <datalist id="asset-names-list"></datalist>
+                    </div>
+                    <div class="form-group"><label for="amount">จำนวนเงินลงทุน</label><input type="number" step="0.01" id="amount" required></div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="use-cash-checkbox">
+                        <label for="use-cash-checkbox">ใช้เงินสดในพอร์ต <span id="cash-balance-hint" class="form-info"></span></label>
+                    </div>
+                    <div class="form-group"><label for="investment_date">วันที่ลงทุน</label><input type="date" id="investment_date" required></div>
+                    <button type="submit" class="btn-primary">เพิ่มรายการ</button>
+                </form>
+            </div>
+             
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div id="update-value-modal-container" class="modal-container hidden">
+        <div class="modal-content">
+            <h2 class="section-title" id="update-value-title">อัปเดตมูลค่ารวม</h2>
+            <form id="update-value-form">
+                <input type="hidden" id="update-asset-type">
+                <div class="form-group"><label>เงินลงทุนรวม (ตั้งต้น)</label><input type="text" id="update-total-investment" readonly style="background-color: #e9ecef;"></div>
+                <div class="form-group"><label>มูลค่าปัจจุบันรวม (เดิม)</label><input type="text" id="update-current-total-value" readonly style="background-color: #e9ecef;"></div>
+                <div class="form-group">
+                    <label for="new-total-value">มูลค่าปัจจุบันรวม (ใหม่)</label><input type="number" step="0.01" id="new-total-value" required>
+                    <p class="form-info">ระบบจะกระจายมูลค่าใหม่นี้ไปยังทุกรายการตามสัดส่วนเงินลงทุน</p>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn-light" onclick="document.getElementById('update-value-modal-container').classList.add('hidden')">ยกเลิก</button>
+                    <button type="submit" class="btn-primary">บันทึกการเปลี่ยนแปลง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="edit-investment-modal-container" class="modal-container hidden">
+        <div class="modal-content">
+            <h2 class="section-title">แก้ไขรายการลงทุน</h2>
+            <form id="edit-investment-form">
+                <input type="hidden" id="edit-investment-id">
+                <div class="form-group"><label for="edit-asset-type">ประเภทสินทรัพย์</label>
+                    <select id="edit-asset-type" required></select>
+                </div>
+                <div class="form-group"><label for="edit-asset-name">ชื่อสินทรัพย์</label><input type="text" id="edit-asset-name" required></div>
+                <div class="form-group"><label for="edit-amount">จำนวนเงินลงทุน</label><input type="number" step="0.01" id="edit-amount" required></div>
+                <div class="form-group"><label for="edit-current-value">มูลค่าปัจจุบัน</label><input type="number" step="0.01" id="edit-current-value" required></div>
+                <div class="form-group"><label for="edit-investment-date">วันที่ลงทุน</label><input type="date" id="edit-investment-date" required></div>
+                <div class="button-group">
+                    <button type="button" class="btn-light" onclick="document.getElementById('edit-investment-modal-container').classList.add('hidden')">ยกเลิก</button>
+                    <button type="submit" class="btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="manage-asset-types-modal-container" class="modal-container hidden">
+        <div class="modal-content">
+            <h2 class="section-title">จัดการประเภทสินทรัพย์</h2>
+            <p class="form-info" style="margin-bottom: 15px;">กดค้างที่ ☰ แล้วลากสลับลำดับได้ (มือถือและคอมพิวเตอร์) — ประเภทบนสุดจะโชว์ก่อน</p>
+            <div id="asset-types-list" class="asset-type-list"></div>
+            <div class="asset-type-add-row">
+                <input type="text" id="new-asset-type-name" placeholder="ชื่อประเภทใหม่" maxlength="80">
+                <button type="button" id="add-asset-type-btn" class="btn-primary">เพิ่ม</button>
+            </div>
+            <div class="button-group">
+                <button type="button" class="btn-light" id="close-manage-asset-types-btn">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sell-modal-container" class="modal-container hidden">
+        <div class="modal-content">
+            <h2 class="section-title">ขายสินทรัพย์ (FIFO)</h2>
+            <p class="form-info" style="margin-bottom: 15px;">ตัดจาก lot เก่าสุดก่อน ไม่ลบประวัติซื้อ — ปีที่ล็อกมูลค่าสิ้นปีไว้จะไม่เพี้ยน</p>
+            <form id="sell-form">
+                <div class="form-group">
+                    <label for="sell-holding">สินทรัพย์ที่ถืออยู่</label>
+                    <select id="sell-holding" required></select>
+                </div>
+                <div class="form-group">
+                    <label>ต้นทุนคงเหลือ / มูลค่าปัจจุบัน</label>
+                    <input type="text" id="sell-holding-info" readonly style="background-color: #e9ecef;">
+                </div>
+                <div class="form-group">
+                    <label for="sell-cost">จำนวนเงินต้นทุนที่ขาย (บาท)</label>
+                    <input type="number" step="0.01" min="0.01" id="sell-cost" required>
+                </div>
+                <div class="form-group">
+                    <label for="sell-proceeds">เงินที่ได้จากการขาย (บาท)</label>
+                    <input type="number" step="0.01" min="0" id="sell-proceeds" required>
+                </div>
+                <div class="form-group">
+                    <label for="sell-date">วันที่ขาย</label>
+                    <input type="date" id="sell-date" required>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="sell-keep-cash" checked>
+                    <label for="sell-keep-cash">ถือเป็นเงินสดในพอร์ต</label>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn-light" id="close-sell-modal-btn">ยกเลิก</button>
+                    <button type="submit" class="btn-primary">ยืนยันการขาย</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="ip-modal-container" class="modal-container hidden">
+        <div class="modal-content">
+            <h2 class="section-title">อัปเดตอัตโนมัติจาก InvestPui</h2>
+            <div class="form-group">
+                <label for="ip-url">ที่อยู่เว็บ InvestPui</label>
+                <input type="url" id="ip-url" placeholder="https://stock-invest-eight.vercel.app">
+            </div>
+            <p class="form-info" style="margin-bottom:10px">เลือกว่าแต่ละพอร์ตจะอัปเดตมูลค่าปัจจุบันของประเภทไหน · เงินที่กด "เติม" ใน InvestPui จะถูกบันทึกเป็นเงินลงทุนของประเภทนั้นให้อัตโนมัติ</p>
+            <div class="ip-map" id="ip-map"><p class="form-info">กำลังโหลดรายชื่อพอร์ต…</p></div>
+            <div class="form-group" style="display:flex;gap:8px;align-items:center">
+                <input type="checkbox" id="ip-include-cash" style="width:auto">
+                <label for="ip-include-cash" style="margin:0">รวมเงินสดในพอร์ตเข้าไปด้วย</label>
+            </div>
+            <div class="button-group">
+                <button type="button" class="btn-light" id="ip-close-btn">ยกเลิก</button>
+                <button type="button" class="btn-primary" id="ip-save-btn">บันทึกและอัปเดต</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="spend-cash-modal-container" class="modal-container hidden">
+        <div class="modal-content">
+            <h2 class="section-title">ใช้ / ถอนเงินสด</h2>
+            <p class="form-info" style="margin-bottom: 15px;">หักเงินสดออกจากพอร์ต เช่น เอาไปใช้จ่าย — ไม่ถือเป็นเงินลงทุนใหม่</p>
+            <form id="spend-cash-form">
+                <div class="form-group">
+                    <label>เงินสดคงเหลือ</label>
+                    <input type="text" id="spend-cash-balance" readonly style="background-color: #e9ecef;">
+                </div>
+                <div class="form-group">
+                    <label for="spend-cash-amount">จำนวนที่ถอน (บาท)</label>
+                    <input type="number" step="0.01" min="0.01" id="spend-cash-amount" required>
+                </div>
+                <div class="form-group">
+                    <label for="spend-cash-date">วันที่</label>
+                    <input type="date" id="spend-cash-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="spend-cash-note">หมายเหตุ (ไม่บังคับ)</label>
+                    <input type="text" id="spend-cash-note" placeholder="เช่น ค่าใช้จ่าย, โอนออก">
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn-light" id="close-spend-cash-btn">ยกเลิก</button>
+                    <button type="submit" class="btn-primary">ยืนยันการถอน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+<!-- @include js -->
+    </script>
+</body>
+</html>

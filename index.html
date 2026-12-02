@@ -19,6 +19,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
+        /* ลงทุนแมน · ตัวแปรสี · ปุ่ม · แถบเชื่อม InvestPui */
         @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;700&display=swap');
 
         :root {
@@ -99,6 +100,7 @@
         button.btn-light { background-color: #ecf8f1; color: var(--primary-color); border: 1px solid var(--primary-color); }
         button.btn-light:hover { background-color: #d9f1e3; }
 
+        /* ลงทุนแมน · หัวเว็บ · การ์ดสรุป · ตาราง · ตัวกรอง · หน้าเกษียณ (จอใหญ่) */
         /* --- Main App Styling --- */
         /* หัวเว็บ: พื้นไล่สี + วงกลมตกแต่ง + โลโก้ในวงกลม */
         header {
@@ -351,6 +353,7 @@
         #retirement-yearly-table .retirement-milestone { background: #d9f1e3; font-weight: 600; }
         #retirement-yearly-table td:last-child { color: #0F7A43; font-weight: 600; }
         
+        /* ลงทุนแมน · มือถือ: ระยะห่าง · การ์ด · รายปี · ป้าย % */
         /* --- MOBILE RESPONSIVE STYLES --- */
         @media (max-width: 768px) {
             #retirement-view .results { padding: 10px; }
@@ -777,6 +780,7 @@
             .dashboard .card:nth-child(3) .amount { font-size: .9rem !important; }
             .dashboard .card:nth-child(3) .sub-amount { font-size: .85rem !important; min-width: 70px; }
         }
+        /* ลงทุนแมน · หน้าเกษียณ: การ์ดผลลัพธ์ · ตารางรายปี */
         /* เกษียณ: ผลลัพธ์แบบการ์ดเด่น (แนวเดียวกับพอร์ตรวมทั้งหมด) */
         #retirement-view .results { background: transparent !important; border: 0 !important; padding: 0 !important; margin-top: 22px !important; }
         #retirement-view .ret-heros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1169,6 +1173,7 @@
         </div>
     </div>
     <script>
+    // ลงทุนแมน · เชื่อม Supabase · ตัวแปรหลัก · Service Worker · บันทึกยอดสิ้นปี · อิลิเมนต์ในหน้า
     const SUPABASE_URL = "https://fmbympgecspgqtnazrbm.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtYnltcGdlY3NwZ3F0bmF6cmJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA3NDkwOTksImV4cCI6MjA2NjMyNTA5OX0.rqOrNDNRTF7WnDS6utTTKfFoNZKPiMZV_ttqYzYCaJs";
     const { createClient } = supabase;
@@ -1261,6 +1266,7 @@
     const cashBalanceHintEl = document.getElementById('cash-balance-hint');
 
 
+    // ลงทุนแมน · ฟังก์ชันช่วย: รูปแบบเงิน · ต้นทุนคงเหลือ · เงินสด (FIFO)
     // --- HELPER FUNCTIONS ---
     const formatMoney = (number) => Number(number).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const formatAbbreviatedMoney = (number) => {
@@ -1316,7 +1322,7 @@
     const buildFifoCashSaleRows = (userId, amount, soldDate) => {
         const lots = allInvestments
             .filter(inv => isCashInvestment(inv) && remainingCost(inv) > 0.00001)
-            .sort((a, b) => new Date(a.investment_date) - new Date(b.investment_date) || a.id - b.id);
+            .sort((a, b) => new Date(a.investment_date).getTime() - new Date(b.investment_date).getTime() || a.id - b.id);
         const total = lots.reduce((sum, inv) => sum + remainingCost(inv), 0);
         if (amount > total + 0.01) {
             throw new Error(`เงินสดไม่พอ (คงเหลือ ฿${formatMoney(total)})`);
@@ -1355,6 +1361,7 @@
         return idx === -1 ? 9999 : idx;
     };
 
+    // ลงทุนแมน · ประเภทสินทรัพย์: โหลด · เพิ่ม · เปลี่ยนชื่อ · ลบ · เรียง
     // --- ASSET TYPES ---
     const fetchAssetTypes = async () => {
         const { data, error } = await db.from('asset_types')
@@ -1533,6 +1540,7 @@
         }
     };
 
+    // ลงทุนแมน · ขายสินทรัพย์ · ใช้เงินสด
     const getOpenHoldings = () => {
         const map = new Map();
         allInvestments.filter(inv => !isCashInvestment(inv)).forEach(inv => {
@@ -1622,7 +1630,7 @@
         const { asset_type, asset_name } = parseHoldingKey(key);
         const lots = allInvestments
             .filter(inv => inv.asset_type === asset_type && inv.asset_name === asset_name && remainingCost(inv) > 0.00001)
-            .sort((a, b) => new Date(a.investment_date) - new Date(b.investment_date) || a.id - b.id);
+            .sort((a, b) => new Date(a.investment_date).getTime() - new Date(b.investment_date).getTime() || a.id - b.id);
         const totalRemaining = lots.reduce((sum, inv) => sum + remainingCost(inv), 0);
         if (costToSell > totalRemaining + 0.01) {
             alert(`ขายได้ไม่เกินต้นทุนคงเหลือ ฿${formatMoney(totalRemaining)}`);
@@ -1722,6 +1730,7 @@
         }
     };
 
+    // ลงทุนแมน · เข้าสู่ระบบ · โหลด/เพิ่ม/แก้/ลบรายการ · อัปเดตมูลค่าทั้งประเภท
     // --- MAIN APP LOGIC ---
     const handleLogin = async (e) => { e.preventDefault(); const email = document.getElementById('login-email').value; const password = document.getElementById('login-password').value; const { error } = await db.auth.signInWithPassword({ email, password }); if (error) alert(error.message); };
     const handleLogout = async () => { const { error } = await db.auth.signOut(); if (error) console.error("Logout Error:", error); };
@@ -1888,6 +1897,7 @@
         return results.find(res => res.error)?.error || null;
     };
 
+    // ลงทุนแมน · เชื่อม InvestPui: ดึงยอดพอร์ต · บันทึกเงินเติม · ตั้งค่า
     /* ── เชื่อม InvestPui: ดึงมูลค่าพอร์ต (ราคาสด, บาท) มาอัปเดตมูลค่าปัจจุบันของแต่ละประเภท ── */
     const IP_KEY = 'investpuiLink:v1';
     const IP_DEFAULT_URL = 'https://stock-invest-eight.vercel.app';
@@ -2055,6 +2065,7 @@
         await ipSync(true);
     };
 
+    // ลงทุนแมน · สลับหน้า (ปัดซ้าย/ขวา) · ตัวกรอง · สรุป · รายปี
     /* ปัดซ้าย/ขวาบนเนื้อหาเพื่อเปลี่ยนแท็บ (มือถือ) */
     const VIEW_ORDER = ['summary', 'analysis', 'retirement'];
     (() => {
@@ -2069,7 +2080,7 @@
         };
         app.addEventListener('touchstart', e => {
             if (e.touches.length !== 1) { st = null; return; }
-            const t = e.target;
+            const t = /** @type {Element} */ (e.target);
             if (t.closest('input, select, textarea, button, .modal-container, header, .ip-bar') || scrollsX(t)) { st = null; return; }
             st = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
         }, { passive: true });
@@ -2133,8 +2144,8 @@
         const selectedYear = filterYearEl.value;
         let filteredInvestments = allInvestments.filter(inv => remainingCost(inv) > 0.00001);
         if (currentView === 'summary') {
-            if (selectedYear !== 'all') filteredInvestments = filteredInvestments.filter(inv => new Date(inv.investment_date).getFullYear() == selectedYear);
-            if (selectedMonth !== 'all') filteredInvestments = filteredInvestments.filter(inv => (new Date(inv.investment_date).getMonth() + 1) == selectedMonth);
+            if (selectedYear !== 'all') filteredInvestments = filteredInvestments.filter(inv => new Date(inv.investment_date).getFullYear() === Number(selectedYear));
+            if (selectedMonth !== 'all') filteredInvestments = filteredInvestments.filter(inv => (new Date(inv.investment_date).getMonth() + 1) === Number(selectedMonth));
         }
         updateDashboard(allInvestments); 
         if (currentView === 'summary') renderSummaryByType(filteredInvestments); 
@@ -2200,7 +2211,7 @@
             </tr>`;
             tableHTML += `<tr id="details-for-${typeId}" class="details-row hidden"><td colspan="6" class="details-content">`;
             if (data.items.length > 0) {
-                 data.items.sort((a,b) => new Date(b.investment_date) - new Date(a.investment_date)).forEach(t => {
+                 data.items.sort((a,b) => new Date(b.investment_date).getTime() - new Date(a.investment_date).getTime()).forEach(t => {
                     const remCost = remainingCost(t);
                     const remValue = remainingValue(t);
                     const itemProfitLoss = remValue - remCost;
@@ -2233,7 +2244,7 @@
     const renderAnalysisView = (investments) => {
         const tableEl = document.getElementById('yearly-summary-table');
         if (investments.length === 0) { tableEl.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 20px;">ยังไม่มีข้อมูลการลงทุน</td></tr>'; return; }
-        const sortedInvestments = [...investments].sort((a, b) => new Date(a.investment_date) - new Date(b.investment_date));
+        const sortedInvestments = [...investments].sort((a, b) => new Date(a.investment_date).getTime() - new Date(b.investment_date).getTime());
         const firstYear = new Date(sortedInvestments[0].investment_date).getFullYear();
         const lastYear = new Date().getFullYear();
         let yearlyData = {}; let lastYearPortfolioValue = 0;
@@ -2274,7 +2285,7 @@
             lastYearPortfolioValue = portfolioValue;
         }
         let tableHTML = `<thead><tr><th>ปี</th><th>เงินลงทุนใหม่</th><th>เงินลงทุนสะสม</th><th>มูลค่าพอร์ตสิ้นปี</th><th>กำไร/ขาดทุนสะสม</th><th>กำไร/ขาดทุนปีนี้</th><th>% ผลตอบแทน</th><th>จัดการ</th></tr></thead><tbody>`;
-        Object.keys(yearlyData).sort((a,b) => b-a).forEach(year => {
+        Object.keys(yearlyData).sort((a,b) => Number(b) - Number(a)).forEach(year => {
             const data = yearlyData[year];
             tableHTML += `<tr>
                 <td data-label="ปี" style="font-weight: 500;">${parseInt(year) + 543}</td>
@@ -2294,6 +2305,7 @@
         tableHTML += `</tbody>`; tableEl.innerHTML = tableHTML;
     };
     
+    // ลงทุนแมน · คำนวณเกษียณ · จำค่าในเครื่อง
     function calculateRetirement(event) {
         event.preventDefault(); retirementErrorMessage.textContent = '';
         retirementResultsDiv.classList.add('hidden');
@@ -2397,6 +2409,7 @@
     }
     function resetAllData() { retirementForm.reset(); localStorage.removeItem(RETIREMENT_STORAGE_KEY); retirementResultsDiv.classList.add('hidden'); retirementErrorMessage.textContent = ''; }
 
+    // ลงทุนแมน · เริ่มแอป · ผูกปุ่ม/ฟอร์ม
     const initializeApp = async () => {
         const { data: { session } } = await db.auth.getSession();
         if (session) {
@@ -2425,7 +2438,7 @@
     document.getElementById('add-asset-type-btn').addEventListener('click', addAssetType);
     newAssetTypeNameEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addAssetType(); } });
     assetTypesListEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action]');
+        const btn = /** @type {Element} */ (e.target).closest('button[data-action]');
         if (!btn || btn.disabled) return;
         const { action, id, name } = btn.dataset;
         if (action === 'rename') renameAssetType(id, name);

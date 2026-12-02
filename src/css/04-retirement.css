@@ -1,0 +1,80 @@
+        /* ลงทุนแมน · หน้าเกษียณ: การ์ดผลลัพธ์ · ตารางรายปี */
+        /* เกษียณ: ผลลัพธ์แบบการ์ดเด่น (แนวเดียวกับพอร์ตรวมทั้งหมด) */
+        #retirement-view .results { background: transparent !important; border: 0 !important; padding: 0 !important; margin-top: 22px !important; }
+        #retirement-view .ret-heros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        #retirement-view .ret-hero { padding: 16px 18px; border: 1px solid #cfe9da; border-radius: 16px;
+            background: linear-gradient(135deg, #f1fbf5 0%, #ffffff 70%); box-shadow: 0 1px 3px rgba(15,122,67,.06); min-width: 0; }
+        #retirement-view .ret-hero.alt { border-color: #cfe0f3; background: linear-gradient(135deg, #f0f6fd 0%, #ffffff 70%); }
+        #retirement-view .ret-hero .rh-label { font-size: .85rem; font-weight: 600; color: #5f6b73; }
+        #retirement-view .ret-hero .rh-big { font-size: 2rem; font-weight: 800; line-height: 1.15; margin: 6px 0 4px; color: #0F7A43; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        #retirement-view .ret-hero.alt .rh-big { color: #1d5fa8; }
+        #retirement-view .ret-hero .rh-sub { font-size: .9rem; color: #5f6b73; }
+        #retirement-view .ret-hero span { font-weight: 700 !important; color: inherit !important; }
+        #retirement-view .ret-hero .rh-sub span { color: #1f2a30 !important; }
+        #retirement-view .yearly-projection { margin-top: 18px !important; }
+        @media (max-width: 768px) {
+            #retirement-view .ret-heros { grid-template-columns: 1fr; gap: 10px; }
+            #retirement-view .ret-hero .rh-big { font-size: 1.9rem; }
+        }
+        /* ตารางเกษียณ: อายุใต้ปี · มือถือเป็นการ์ด 2 บรรทัด ไม่ต้องเลื่อนข้าง */
+        #retirement-yearly-table .ry-age { display: block; font-size: .72rem; color: #6b7280; font-weight: 500; }
+        @media (max-width: 768px) {
+            #retirement-view .yearly-projection .table-container { max-height: none !important; overflow: visible !important; border: 0 !important; }
+            #retirement-yearly-table { display: block !important; background: transparent !important; font-size: .85rem !important; }
+            #retirement-yearly-table thead { display: none !important; }
+            #retirement-yearly-table tbody { display: flex !important; flex-direction: column; gap: 8px; }
+            #retirement-yearly-table tr { display: flex !important; flex-wrap: wrap; align-items: center; row-gap: 6px; column-gap: 10px;
+                padding: 10px 14px !important; margin: 0 !important; background: #fff; border: 1px solid #e5e7eb !important; border-radius: 12px; box-shadow: none !important; }
+            #retirement-yearly-table tr.retirement-milestone { background: #eef6fd !important; border-color: #b9d5f2 !important; }
+            #retirement-yearly-table td { display: block !important; padding: 0 !important; border: 0 !important; white-space: nowrap; width: auto !important; }
+            #retirement-yearly-table td.ry-year { order: 0; flex: 1 1 auto; text-align: left !important; font-weight: 700; color: #1f2a30; font-size: .95rem; }
+            #retirement-yearly-table td.ry-bal { order: 1; flex: 0 0 auto; text-align: right !important; font-size: 1.1rem; font-weight: 800; color: #0F7A43; }
+            #retirement-yearly-table td.ry-open { display: none !important; }
+            #retirement-yearly-table td.ry-in, #retirement-yearly-table td.ry-ret, #retirement-yearly-table td.ry-out {
+                order: 2; flex: 1 1 0; min-width: 0; text-align: left !important; font-weight: 600; font-size: .88rem; color: #1f2a30; }
+            #retirement-yearly-table td.ry-in, #retirement-yearly-table td.ry-ret, #retirement-yearly-table td.ry-out { flex-basis: 0; }
+            #retirement-yearly-table td.ry-in::before, #retirement-yearly-table td.ry-ret::before, #retirement-yearly-table td.ry-out::before {
+                content: attr(data-label) !important; display: block !important; font-size: .72rem; font-weight: 500; color: #6b7280; margin: 0 0 1px; }
+            #retirement-yearly-table td.ry-ret { color: #0F7A43; }
+            #retirement-yearly-table td.ry-out { color: #b45309; }
+            #retirement-yearly-table td.zero { display: none !important; }
+            #retirement-yearly-table tr::after { content: ''; order: 1; flex-basis: 100%; height: 0; border-top: 1px dashed #e5e7eb; }
+        }
+        /* ตารางเกษียณ v2: การ์ดเดียว แถวกะทัดรัด [ปี/อายุ] [ลงทุน·ผลตอบแทน·ถอน] [คงเหลือ] */
+        @media (max-width: 768px) {
+            #retirement-yearly-table tbody { gap: 0 !important; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+            #retirement-yearly-table tr { display: grid !important; grid-template-columns: 62px minmax(0,1fr) auto; column-gap: 10px !important; row-gap: 1px !important;
+                align-items: center; padding: 9px 14px !important; border: 0 !important; border-radius: 0 !important; border-top: 1px solid #eef0f2 !important; }
+            #retirement-yearly-table tr:first-child { border-top: 0 !important; }
+            #retirement-yearly-table tr::after { display: none !important; }
+            #retirement-yearly-table tr.retirement-milestone { background: #eef6fd !important; box-shadow: inset 3px 0 0 #3b82c4 !important; }
+            #retirement-yearly-table td.ry-year { grid-column: 1; grid-row: 1 / span 3; font-size: .9rem !important; line-height: 1.2; }
+            #retirement-yearly-table .ry-age { font-size: .7rem !important; margin-top: 1px; }
+            #retirement-yearly-table td.ry-bal { grid-column: 3; grid-row: 1 / span 3; font-size: 1rem !important; }
+            #retirement-yearly-table td.ry-in, #retirement-yearly-table td.ry-ret, #retirement-yearly-table td.ry-out {
+                grid-column: 2; font-size: .8rem !important; line-height: 1.35; font-weight: 600; }
+            #retirement-yearly-table td.ry-in::before, #retirement-yearly-table td.ry-ret::before, #retirement-yearly-table td.ry-out::before {
+                display: inline-block !important; width: 4.6em; margin: 0 !important; font-size: .72rem !important; font-weight: 500; color: #8a949b; }
+            #retirement-yearly-table td.ry-ret::before { content: 'ผลตอบแทน' !important; }
+            #retirement-yearly-table td.zero { display: none !important; }
+        }
+        @media (max-width: 768px) {
+            #retirement-yearly-table tr { grid-template-columns: 58px minmax(0,1fr) auto !important; column-gap: 14px !important; }
+            #retirement-yearly-table td.ry-in, #retirement-yearly-table td.ry-ret, #retirement-yearly-table td.ry-out {
+                display: flex !important; justify-content: space-between; align-items: baseline; gap: 8px; }
+            #retirement-yearly-table td.ry-in::before, #retirement-yearly-table td.ry-ret::before, #retirement-yearly-table td.ry-out::before { width: auto !important; }
+            #retirement-yearly-table tr.retirement-milestone .ry-age { color: #1d5fa8; font-weight: 700; }
+            #retirement-yearly-table td.ry-bal { min-width: 84px; }
+            #retirement-yearly-table td.zero { display: none !important; }
+        }
+        /* หัวคอลัมน์สำหรับมือถือ (ติดบนใต้แถบแท็บ) */
+        #retirement-yearly-table .ry-mhead { display: none; }
+        @media (max-width: 768px) {
+            #retirement-yearly-table thead { display: block !important; position: sticky; top: 56px; z-index: 5; }
+            #retirement-yearly-table thead tr:first-child { display: none !important; }
+            #retirement-yearly-table thead tr.ry-mhead { display: grid !important; grid-template-columns: 58px minmax(0,1fr) auto; column-gap: 14px;
+                padding: 8px 14px !important; margin: 0 0 6px !important; background: #f3f7f5 !important; border: 1px solid #e3ece7 !important; border-radius: 10px !important; box-shadow: 0 2px 6px rgba(0,0,0,.05) !important; }
+            #retirement-yearly-table thead tr.ry-mhead th { position: static !important; display: block !important; padding: 0 !important; border: 0 !important; box-shadow: none !important;
+                background: transparent !important; font-size: .75rem !important; font-weight: 700; color: #5f6b73; text-align: left !important; white-space: nowrap; }
+            #retirement-yearly-table thead tr.ry-mhead th:last-child { text-align: right !important; min-width: 84px; }
+        }

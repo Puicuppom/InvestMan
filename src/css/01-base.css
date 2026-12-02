@@ -1,0 +1,81 @@
+        /* ลงทุนแมน · ตัวแปรสี · ปุ่ม · แถบเชื่อม InvestPui */
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #0F7A43; 
+            --secondary-color: #5FA882;
+            --background-color: #F1F7F3;
+            --card-bg-color: #FFFFFF;
+            --text-color-dark: #212529;
+            --text-color-light: #F8F9FA;
+            --danger-color: #D9534F; 
+            --success-color: #5CB85C;
+            --border-color: #DCE8E0;
+            --primary-hover-color: #0B6236;
+            --danger-hover-color: #c9302c;
+            --secondary-hover-color: #4A8B6A;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color-dark);
+            padding: 2rem 0;
+        }
+        
+        .container { 
+            max-width: 960px;
+            margin: auto; 
+            padding: 15px; 
+        }
+        .hidden { display: none !important; }
+        /* เชื่อม InvestPui */
+        /* แถบอัปเดตจาก InvestPui: บรรทัดเดียว กระชับ */
+        .ip-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: -10px 0 20px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg-color); font-size: .85rem; color: #4b5563; }
+        .ip-logo { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ecf8f1; color: var(--primary-color); font-size: 1rem; }
+        .ip-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .ip-line { display: flex; align-items: baseline; gap: 6px; font-size: .85rem; color: #6C757D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ip-line b { color: var(--text-color-dark); font-size: .85rem; font-weight: 600; }
+        .ip-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+        .ip-chip { display: inline-flex; gap: 5px; align-items: baseline; padding: 2px 8px; border-radius: 999px; background: #ecf8f1; color: #374151; font-size: .78rem; white-space: nowrap; }
+        .ip-chip b { color: var(--primary-color); font-weight: 600; font-variant-numeric: tabular-nums; }
+        .ip-err { color: var(--danger-color); font-size: .78rem; }
+        .ip-actions { display: flex; gap: 6px; }
+        .ip-bar .ip-icon { width: 34px; height: 34px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1rem; line-height: 1; background: #ecf8f1; color: var(--primary-color); border: 1px solid transparent; box-shadow: none; }
+        .ip-bar .ip-icon:hover { background: #d9f1e3; }
+        .ip-bar .ip-icon.spin span { display: inline-block; animation: ipspin .8s linear infinite; }
+        @keyframes ipspin { to { transform: rotate(360deg); } }
+        .ip-map { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+        .ip-map-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+        .ip-map-row small { display: block; color: #6C757D; font-size: .8rem; }
+        .ip-map-row input[data-pf-name] { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 5px; font-family: inherit; box-sizing: border-box; }
+        .ip-map-row select { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 5px; font-family: inherit; }
+
+        /* --- Button Base Styles --- */
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: 'Kanit', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        button.btn-primary { background-color: var(--primary-color); color: white; }
+        button.btn-primary:hover { background-color: var(--primary-hover-color); }
+        button.btn-danger { background-color: var(--danger-color); color: white; }
+        button.btn-danger:hover { background-color: var(--danger-hover-color); }
+        button.btn-secondary { background-color: var(--secondary-color); color: white; }
+        button.btn-secondary:hover { background-color: var(--secondary-hover-color); }
+        button.btn-light { background-color: #ecf8f1; color: var(--primary-color); border: 1px solid var(--primary-color); }
+        button.btn-light:hover { background-color: #d9f1e3; }
+

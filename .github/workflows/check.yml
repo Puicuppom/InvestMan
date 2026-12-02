@@ -1,0 +1,12 @@
+# ตรวจทุกครั้งที่ push: ชนิดข้อมูลใน src/js ถูกต้อง และ index.html ตรงกับ src/ (กันแก้ index.html ตรง ๆ แล้วลืม src/)
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
